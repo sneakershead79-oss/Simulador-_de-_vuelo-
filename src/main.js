@@ -77,6 +77,14 @@ const fin=new THREE.Mesh(new THREE.BoxGeometry(1.3,13,9),white);fin.position.set
 for(const x of [-19,19]){const eng=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,11,16),dark);eng.rotation.x=Math.PI/2;eng.position.set(x,-3,1);plane.add(eng)}
 plane.position.set(0,8,250); plane.rotation.y=Math.PI;
 let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='PARKED', elapsed=0;
+const exteriorParts=[fus,nose,tail,wing,htail,fin,...plane.children.filter(o=>![fus,nose,tail,wing,htail,fin].includes(o))];
+const cockpit=new THREE.Group();plane.add(cockpit);
+const darkCockpit=new THREE.MeshStandardMaterial({color:0x101c25,roughness:.7});
+const dash=new THREE.Mesh(new THREE.BoxGeometry(15,2.1,2.4),darkCockpit);dash.position.set(0,1.2,-11);cockpit.add(dash);
+const glare=new THREE.Mesh(new THREE.BoxGeometry(16,.45,2.8),new THREE.MeshStandardMaterial({color:0x263b49}));glare.position.set(0,2.45,-11.2);cockpit.add(glare);
+const windscreen=new THREE.Mesh(new THREE.PlaneGeometry(15,6),new THREE.MeshBasicMaterial({color:0x8bc9df,transparent:true,opacity:.13,side:THREE.DoubleSide}));windscreen.position.set(0,5,-18);cockpit.add(windscreen);
+for(const x of [-7.6,7.6]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,6,.45),darkCockpit);post.position.set(x,5,-17.8);cockpit.add(post)}
+const cockpitPanel=new THREE.Mesh(new THREE.BoxGeometry(12,.25,1.3),new THREE.MeshStandardMaterial({color:0x0b1219}));cockpitPanel.position.set(0,2.45,-10.1);cockpit.add(cockpitPanel);
 const $=id=>document.getElementById(id);
 function updateUI(){
  $('ias').textContent=Math.round(speed);$('iasbar').style.width=Math.min(speed/180*100,100)+'%';
@@ -91,7 +99,10 @@ $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'SET':'RELEASE
 $('start').onclick=()=>{active=true;paused=false;phase='TAXI';brake=false;$('brake').textContent='RELEASED';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE'};
 $('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='PARKED';brake=true;gearDown=true;plane.position.set(0,8,250);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='DOWN';$('brake').textContent='SET';updateUI()};
-$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CAM 01 · TOWER VIEW','CAM 02 · CHASE VIEW','CAM 03 · APPROACH VIEW'][cam]};
+$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CAM 01 · COCKPIT','CAM 02 · TOWER VIEW','CAM 03 · CHASE VIEW'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
+$('camera').textContent='CHANGE VIEW · COCKPIT';
+const keyState={};window.addEventListener('keydown',e=>{keyState[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false});
+function keyboardControls(){const pairs=[['w','pitch',1],['s','pitch',-1],['a','bank',-1],['d','bank',1],['q','rudder',-1],['e','rudder',1]];for(const [k,id,dir] of pairs){if(keyState[k])$(id).value=THREE.MathUtils.clamp(Number($(id).value)+dir*(id==='pitch'?.45:.8),Number($(id).min),Number($(id).max));}if(keyState['arrowup'])$('throttle').value=Math.min(100,Number($('throttle').value)+.5);if(keyState['arrowdown'])$('throttle').value=Math.max(0,Number($('throttle').value)-.5);if(keyState[' ']){keyState[' ']=false;$('pause').click()}['throttle','pitch','bank','rudder'].forEach(id=>$(id).dispatchEvent(new Event('input')))}
 
 $('flightlevel').addEventListener('input',()=>{$('flval').textContent='FL'+String($('flightlevel').value).padStart(3,'0')});
 $('loadroute').onclick=()=>{
@@ -106,7 +117,7 @@ function animate(){
  if(active&&!paused){
   const thrust=Number($('throttle').value), pitch=Number($('pitch').value), bank=Number($('bank').value);
   if(!brake){speed+=((thrust/100)*26-speed*.025)*dt;if(gearDown)speed-=speed*.0015;if(speed<0)speed=0}
-  if(speed>45&&pitch>1&& !gearDown){vertical+=(pitch*11-vertical)*dt*.6;altitude+=vertical*dt/60}
+  if(speed>125&&pitch>1){vertical+=(pitch*11-vertical)*dt*.6;altitude+=vertical*dt/60}
   else if(altitude>0){vertical+=(pitch*8-vertical)*dt*.4;altitude=Math.max(0,altitude+vertical*dt/60)}
   heading+=bank*.16*dt+Number($('rudder').value)*.04*dt;
   plane.position.z-=speed*.08*dt;plane.position.y=8+altitude*.012;
@@ -114,10 +125,10 @@ function animate(){
   plane.rotation.x=THREE.MathUtils.damp(plane.rotation.x,pitch*.012,2,dt);
   if(altitude>50)phase='AIRBORNE';else if(speed>35)phase='TAKEOFF ROLL';else phase='TAXI';
  }
- const target=cam===1?new THREE.Vector3(plane.position.x+70,plane.position.y+35,plane.position.z+100):cam===2?new THREE.Vector3(0,90,-450):new THREE.Vector3(0,70,plane.position.z+200);
- camera.position.lerp(target,.025);camera.lookAt(cam===0?new THREE.Vector3(0,0,-200):plane.position);
+ keyboardControls();
+ if(cam===0){const cp=plane.localToWorld(new THREE.Vector3(0,5.3,-7));const ct=plane.localToWorld(new THREE.Vector3(0,4.7,-110));camera.position.lerp(cp,.16);camera.up.set(0,1,0);camera.lookAt(ct)}else{const target=cam===1?new THREE.Vector3(0,75,-220):new THREE.Vector3(plane.position.x+70,plane.position.y+35,plane.position.z+100);camera.position.lerp(target,.025);camera.lookAt(cam===1?new THREE.Vector3(0,0,-200):plane.position)}
  renderer.render(scene,camera);updateUI();
 }
 const clock=new THREE.Clock();
 window.addEventListener('resize',()=>{camera.aspect=mount.clientWidth/mount.clientHeight;camera.updateProjectionMatrix();renderer.setSize(mount.clientWidth,mount.clientHeight)});
-updateUI();animate();
+cockpit.visible=true;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CAM 01 · COCKPIT';updateUI();animate();
