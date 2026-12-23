@@ -116,9 +116,9 @@ function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
  if(active&&!paused){
   const thrust=Number($('throttle').value), pitch=Number($('pitch').value), bank=Number($('bank').value);
-  if(!brake){speed+=((thrust/100)*26-speed*.025)*dt;if(gearDown)speed-=speed*.0015;if(speed<0)speed=0}
-  if(speed>125&&pitch>1){vertical+=(pitch*11-vertical)*dt*.6;altitude+=vertical*dt/60}
-  else if(altitude>0){vertical+=(pitch*8-vertical)*dt*.4;altitude=Math.max(0,altitude+vertical*dt/60)}
+  if(!brake){speed+=((thrust/100)*22-speed*.08)*dt;if(gearDown)speed-=speed*.0015;speed=THREE.MathUtils.clamp(speed,0,220)}
+  if(speed>125&&pitch>1){vertical+=(pitch*90-vertical)*dt*.6;altitude+=vertical*dt/60}
+  else if(altitude>0){vertical+=(pitch*70-vertical)*dt*.4;altitude=Math.max(0,altitude+vertical*dt/60)}
   heading+=bank*.16*dt+Number($('rudder').value)*.04*dt;
   plane.position.z-=speed*.08*dt;plane.position.y=8+altitude*.012;
   plane.rotation.z=THREE.MathUtils.damp(plane.rotation.z,-bank*.009,2,dt);
