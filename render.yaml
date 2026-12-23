@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: barcelona-a320-simulator
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
