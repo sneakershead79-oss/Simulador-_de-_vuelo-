@@ -528,7 +528,8 @@ const wing=new THREE.Mesh(new THREE.BoxGeometry(82,1.4,13),white);wing.position.
 const htail=new THREE.Mesh(new THREE.BoxGeometry(30,1,7),white);htail.position.set(0,3,23);plane.add(htail);
 const fin=new THREE.Mesh(new THREE.BoxGeometry(1.3,13,9),white);fin.position.set(0,8,22);plane.add(fin);
 for(const x of [-19,19]){const eng=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,11,16),dark);eng.rotation.x=Math.PI/2;eng.position.set(x,-3,1);plane.add(eng)}
-plane.position.set(0,8,-850); plane.rotation.y=-THREE.MathUtils.degToRad(240);
+// Spawn at a T1 apron stand, not hundreds of metres away from the airport scene.
+plane.position.set(360,8,120); plane.rotation.y=-Math.PI/2;
 let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='ESTACIONADO', elapsed=0;
 let motionEnabled=false, motionBaseline=null, latestOrientation=null, motionPermission=false;
 const exteriorParts=[fus,nose,tail,wing,htail,fin,...plane.children.filter(o=>![fus,nose,tail,wing,htail,fin].includes(o))];
@@ -887,7 +888,7 @@ $('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'ABAJO'
 $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'ACTIVADO':'LIBERADO'};
 $('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;if(motionEnabled&&Number($('throttle').value)<5){$('throttle').value=62;$('throttle').dispatchEvent(new Event('input'))}$('brake').textContent='LIBERADO';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
-$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,-THREE.MathUtils.degToRad(240),0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
+$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(360,8,120);plane.rotation.set(0,-Math.PI/2,0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
 const cameraLabels=['CABINA · COMANDANTE','PANEL PRINCIPAL · PFD / ND','OVERHEAD · SISTEMAS','PEDESTAL · PALANCAS','MCDU · PLAN DE VUELO','CABINA · COPILOTO','AEROPUERTO · VISTA GENERAL','EXTERIOR · SEGUIMIENTO'];
 const cameraNames=['CABINA · COMANDANTE','PANEL PRINCIPAL · PFD / ND','OVERHEAD · SISTEMAS','PEDESTAL · PALANCAS','MCDU · PLAN DE VUELO','CABINA · COPILOTO','EXTERIOR · SEGUIMIENTO TRASERO','EXTERIOR · ÓRBITA LIBRE 360°','EXTERIOR · FRONTAL','EXTERIOR · LATERAL','EXTERIOR · SUPERIOR','EXTERIOR · CINEMÁTICA'];
 const cameraTips=['Puesto del comandante','Instrumentos principales','Panel superior de sistemas','Palancas y consola central','Unidad MCDU','Puesto del copiloto','Cámara detrás del avión: mantiene el avión completo en pantalla','Arrastra para girar 360° · Pellizca o usa la rueda para zoom','Frente del avión mirando hacia la cabina','Perfil lateral del avión','Vista desde arriba','Ángulo diagonal cinematográfico'];
@@ -1009,11 +1010,11 @@ function animate(){
   // Exterior game cameras are attached to the aircraft, so they follow every turn and manoeuvre.
   const target=plane.localToWorld(new THREE.Vector3(0,2,0));
   const presets={
-   6:{p:[0,24,88],f:48},       // rear chase: entire aircraft
-   8:{p:[0,15,-78],f:52},      // nose-on
-   9:{p:[78,13,0],f:50},       // side profile
-   10:{p:[0,145,5],f:48},      // top-down
-   11:{p:[-58,38,72],f:48}     // cinematic quarter
+   6:{p:[0,18,58],f:54},       // apron-level rear chase: aircraft and terminal environment
+   8:{p:[0,12,-62],f:54},      // nose-on
+   9:{p:[62,12,0],f:54},       // side profile
+   10:{p:[0,105,5],f:52},      // top-down
+   11:{p:[-46,27,56],f:52}     // cinematic quarter
   };
   let desired;
   if(cam===7){
