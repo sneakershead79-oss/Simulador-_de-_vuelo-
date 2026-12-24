@@ -9,7 +9,7 @@ document.querySelector('#app').innerHTML = `
  <div class="panel" style="margin-top:14px"><div class="panel-title"><span>CABINA DE VUELO · INSTRUMENTOS PRINCIPALES</span><span>DATOS DEL SIMULADOR</span></div>
   <div class="instruments">
    <div class="instrument"><h3>VELOCIDAD INDICADA</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">NUDOS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">OBJETIVO / VLS / VAPP · INDICACIÓN DE PRÁCTICA</div></div>
-   <div class="instrument"><h3>ALTITUD</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · AJUSTE QNH DE PRÁCTICASTRACIÓN</div></div>
+   <div class="instrument"><h3>ALTITUD</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · AJUSTE QNH DE PRÁCTICA</div></div>
    <div class="instrument"><h3>VELOCIDAD VERTICAL</h3><div class="readout"><span class="big" id="vs">0</span><span class="unit">PIES/MIN</span></div><div class="unit" style="margin-top:12px">ACTITUD DE CABECEO / TRAYECTORIA</div></div>
    <div class="instrument"><h3>RUMBO</h3><div class="readout"><span class="big" id="hdg">240</span><span class="unit">°</span></div><div class="unit" style="margin-top:12px">RUMBO MAGNÉTICO · DERROTA</div></div>
   </div>
@@ -25,9 +25,15 @@ document.querySelector('#app').innerHTML = `
   <div class="row"><label for="flaps">FLAPS</label><span class="value" id="flapsval">0</span></div><select id="flaps" style="width:100%"><option value="0">0 · REPLEGADOS</option><option value="1">1 · CONFIGURACIÓN 1</option><option value="2">2 · CONFIGURACIÓN 2</option><option value="3">3 · CONFIGURACIÓN 3</option><option value="4">LLENO</option></select>
   <div class="toggles"><div class="toggle">Tren de aterrizaje <button id="gear">ABAJO</button></div><div class="toggle">Freno de estacionamiento <button id="brake">ACTIVADO</button></div></div>
   <div class="actions"><button class="primary" id="start">INICIAR VUELO</button><button id="pause">PAUSAR</button><button id="reset" class="danger">REINICIAR ESCENARIO</button><button id="camera">CAMBIAR CÁMARA</button></div>
+  <div class="easy-mode">
+   <div class="easy-heading"><strong>VUELO FÁCIL · CONTROLA CON EL MÓVIL</strong><span id="motionstatus">Control por movimiento desactivado</span></div>
+   <p>Inclina el móvil hacia delante o atrás para subir o bajar el morro. Inclínalo a izquierda o derecha para girar.</p>
+   <div class="easy-actions"><button id="motiontoggle" class="primary">ACTIVAR CONTROL POR MOVIMIENTO</button><button id="motioncalibrate">CENTRAR MÓVIL</button></div>
+   <div class="easy-hint">Sujeta el móvil en posición cómoda y pulsa activar. En iPhone, acepta el permiso de movimiento cuando aparezca.</div>
+  </div>
   <div class="keyboard-help"><strong>ATAJOS DE TECLADO</strong><span>W / S · Cabeceo</span><span>A / D · Alabeo</span><span>Q / E · Guiñada</span><span>↑ / ↓ · Aumentar o reducir empuje</span><span>ESPACIO · Pausar / reanudar</span></div>
  </div></div>
- <div class="panel"><div class="panel-title"><span>SECUENCIA PREVIA AL VUELO</span><span>PRÁCTICASTRACIÓN</span></div><div class="checklist" id="checks">
+ <div class="panel"><div class="panel-title"><span>SECUENCIA PREVIA AL VUELO</span><span>DEMOSTRACIÓN</span></div><div class="checklist" id="checks">
   <div class="check"><i class="lamp ok"></i> Aeronave en estado inicial (apagada)</div><div class="check"><i class="lamp"></i> Energía externa / baterías</div><div class="check"><i class="lamp"></i> Bombas de combustible / APU</div><div class="check"><i class="lamp"></i> Secuencia de arranque de motores</div><div class="check"><i class="lamp"></i> Comprobación de controles de vuelo</div><div class="check"><i class="lamp"></i> Autorización de rodaje / configuración de despegue</div>
  </div><div class="note">Procedimientos simplificados de demostración. No es una lista oficial de Airbus ni contiene datos operacionales reales.</div></div>
 
@@ -197,8 +203,8 @@ const wing=new THREE.Mesh(new THREE.BoxGeometry(82,1.4,13),white);wing.position.
 const htail=new THREE.Mesh(new THREE.BoxGeometry(30,1,7),white);htail.position.set(0,3,23);plane.add(htail);
 const fin=new THREE.Mesh(new THREE.BoxGeometry(1.3,13,9),white);fin.position.set(0,8,22);plane.add(fin);
 for(const x of [-19,19]){const eng=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,11,16),dark);eng.rotation.x=Math.PI/2;eng.position.set(x,-3,1);plane.add(eng)}
-plane.position.set(0,8,-850); plane.rotation.y=Math.PI;
-let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='ESTACIONADO', elapsed=0;
+plane.position.set(0,8,-850); plane.rotation.y=-THREE.MathUtils.degToRad(240);
+let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='ESTACIONADO', elapsed=0;\nlet motionEnabled=false, motionBaseline=null, latestOrientation=null, motionPermission=false;
 const exteriorParts=[fus,nose,tail,wing,htail,fin,...plane.children.filter(o=>![fus,nose,tail,wing,htail,fin].includes(o))];
 const cockpit=new THREE.Group();plane.add(cockpit);
 const cockpitDark=new THREE.MeshStandardMaterial({color:0x111a21,roughness:.72});
@@ -303,10 +309,45 @@ $('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'ABAJO'
 $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'ACTIVADO':'LIBERADO'};
 $('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;$('brake').textContent='LIBERADO';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
-$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,Math.PI,0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
+$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,-THREE.MathUtils.degToRad(240),0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
 $('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CÁMARA 01 · CABINA (3.ª PERSONA)','CÁMARA 02 · VISTA GENERAL DEL AEROPUERTO','CÁMARA 03 · SEGUIMIENTO EXTERIOR'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
 $('camera').textContent='CAMBIAR VISTA · CABINA';
-const keyState={};window.addEventListener('keydown',e=>{keyState[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false});
+
+async function enableMotion(){
+ if(!('DeviceOrientationEvent' in window)){ $('motionstatus').textContent='Este dispositivo no ofrece sensor de inclinación'; return; }
+ try{
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=='granted'){ $('motionstatus').textContent='Permiso de movimiento denegado'; return; }
+  }
+  window.addEventListener('deviceorientation',onDeviceOrientation,true);
+  motionEnabled=true;motionBaseline=null;
+  $('motiontoggle').textContent='DESACTIVAR CONTROL POR MOVIMIENTO';
+  $('motionstatus').textContent='Mueve suavemente el móvil para controlar el avión';
+ }catch(error){$('motionstatus').textContent='No se pudo activar el sensor. Comprueba los permisos del navegador.'}
+}
+function onDeviceOrientation(event){
+ if(event.beta===null||event.gamma===null)return;
+ latestOrientation={beta:event.beta,gamma:event.gamma};
+ if(!motionBaseline){motionBaseline={...latestOrientation};}
+ if(!motionEnabled||!motionBaseline)return;
+ const pitch=THREE.MathUtils.clamp((latestOrientation.beta-motionBaseline.beta)*.32,-8,12);
+ const bank=THREE.MathUtils.clamp((latestOrientation.gamma-motionBaseline.gamma)*.58,-25,25);
+ $('pitch').value=pitch.toFixed(1);$('bank').value=bank.toFixed(1);
+ $('pitch').dispatchEvent(new Event('input'));$('bank').dispatchEvent(new Event('input'));
+}
+$('motiontoggle').addEventListener('click',()=>{
+ if(motionEnabled){
+  motionEnabled=false;window.removeEventListener('deviceorientation',onDeviceOrientation,true);
+  $('motiontoggle').textContent='ACTIVAR CONTROL POR MOVIMIENTO';
+  $('motionstatus').textContent='Control por movimiento desactivado';
+ }else enableMotion();
+});
+$('motioncalibrate').addEventListener('click',()=>{
+ if(latestOrientation){motionBaseline={...latestOrientation};$('pitch').value=0;$('bank').value=0;$('pitch').dispatchEvent(new Event('input'));$('bank').dispatchEvent(new Event('input'));$('motionstatus').textContent='Móvil centrado. Ya puedes pilotar.'}
+ else $('motionstatus').textContent='Activa el control y mueve el móvil para calibrarlo';
+});
+\nconst keyState={};window.addEventListener('keydown',e=>{keyState[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false});
 function keyboardControls(){const pairs=[['w','pitch',1],['s','pitch',-1],['a','bank',-1],['d','bank',1],['q','rudder',-1],['e','rudder',1]];for(const [k,id,dir] of pairs){if(keyState[k])$(id).value=THREE.MathUtils.clamp(Number($(id).value)+dir*(id==='pitch'?.45:.8),Number($(id).min),Number($(id).max));}if(keyState['arrowup'])$('throttle').value=Math.min(100,Number($('throttle').value)+.5);if(keyState['arrowdown'])$('throttle').value=Math.max(0,Number($('throttle').value)-.5);if(keyState[' ']){keyState[' ']=false;$('pause').click()}['throttle','pitch','bank','rudder'].forEach(id=>$(id).dispatchEvent(new Event('input')))}
 
 $('flightlevel').addEventListener('input',()=>{$('flval').textContent='FL'+String($('flightlevel').value).padStart(3,'0')});
@@ -331,7 +372,8 @@ function animate(){
   if(altitude>50)phase='EN VUELO';else if(speed>35)phase='CARRERA DE DESPEGUE';else phase='RODAJE';
  }
  keyboardControls();
- if(cam===0){const cp=plane.localToWorld(new THREE.Vector3(2.7,9.3,11.5));const ct=plane.localToWorld(new THREE.Vector3(0,5.1,-28));camera.position.lerp(cp,.12);const up=plane.localToWorld(new THREE.Vector3(0,1,0)).sub(plane.position).normalize();camera.up.lerp(up,.12);camera.lookAt(ct)}else{const target=cam===1?new THREE.Vector3(0,120,-100):new THREE.Vector3(plane.position.x+100,plane.position.y+55,plane.position.z-150);camera.position.lerp(target,.035);camera.lookAt(plane.position)}
+ if(cam===0){const cp=plane.localToWorld(new THREE.Vector3(2.7,9.3,11.5));const ct=plane.localToWorld(new THREE.Vector3(0,5.1,-28));camera.position.lerp(cp,.12);const up=plane.localToWorld(new THREE.Vector3(0,1,0)).sub(plane.position).normalize();camera.up.lerp(up,.12);camera.lookAt(ct)}else{if(cam===1){const overview=new THREE.Vector3(0,120,-100);camera.position.lerp(overview,.035);camera.lookAt(plane.position)}
+ else {const behind=new THREE.Vector3(0,55,155);behind.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.position.lerp(behind,.08);const ahead=new THREE.Vector3(0,4,-90);ahead.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.lookAt(ahead)}}
  renderer.render(scene,camera);updateUI();
 }
 const clock=new THREE.Clock();
