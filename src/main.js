@@ -417,12 +417,44 @@ const glassMat=new THREE.MeshPhysicalMaterial({color:0x7eb8ce,transparent:true,o
 function cockpitBox(w,h,d,x,y,z,mat=cockpitDark){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);cockpit.add(m);return m}
 function displayTexture(kind){
  const c=document.createElement('canvas');c.width=512;c.height=320;const q=c.getContext('2d');
- q.fillStyle='#050d13';q.fillRect(0,0,512,320);q.strokeStyle='#35b6a3';q.lineWidth=3;q.strokeRect(12,12,488,296);
- q.fillStyle='#9de8d7';q.font='bold 25px monospace';q.fillText(kind,26,42);
- q.strokeStyle='#69b6d2';q.lineWidth=4;
- if(kind==='PFD'){q.fillStyle='#173c65';q.fillRect(20,60,472,118);q.fillStyle='#765b37';q.fillRect(20,178,472,110);q.strokeStyle='#e7d86d';q.beginPath();q.moveTo(20,175);q.lineTo(492,175);q.stroke();q.strokeStyle='#f1d56c';q.beginPath();q.moveTo(256,80);q.lineTo(256,270);q.moveTo(190,175);q.lineTo(322,175);q.stroke()}
- else if(kind==='ND'){q.strokeStyle='#54c9a8';q.beginPath();q.arc(256,180,105,0,Math.PI*2);q.stroke();q.beginPath();q.moveTo(256,70);q.lineTo(256,285);q.moveTo(145,180);q.lineTo(367,180);q.stroke();q.strokeStyle='#e3d45e';q.beginPath();q.moveTo(256,180);q.lineTo(300,100);q.lineTo(340,70);q.stroke()}
- else {q.fillStyle='#d9b66d';q.font='20px monospace';q.fillText('MOTOR 1       MOTOR 2',28,100);q.fillText('N1   0.0       0.0',28,150);q.fillText('COMB.          HIDR.',28,205);q.fillText('ESTADO        PUERTA',28,260)}
+ q.fillStyle='#05090d';q.fillRect(0,0,512,320);
+ q.fillStyle='#b9c9b8';q.font='15px monospace';q.fillText('09:41:26',20,24);q.fillText('UTC',445,24);
+ q.strokeStyle='#31464b';q.lineWidth=2;q.strokeRect(8,8,496,304);
+ const txt=(t,x,y,color='#bde4d0',font='17px monospace')=>{q.fillStyle=color;q.font=font;q.fillText(t,x,y)};
+ if(kind==='PFD'){
+  q.fillStyle='#16436a';q.fillRect(16,34,480,132);q.fillStyle='#765c3b';q.fillRect(16,166,480,137);
+  q.strokeStyle='#e6d76b';q.lineWidth=3;q.beginPath();q.moveTo(16,166);q.lineTo(496,166);q.stroke();
+  q.strokeStyle='#e5e9d8';q.lineWidth=2;
+  for(let y=55;y<155;y+=22){q.beginPath();q.moveTo(238,y);q.lineTo(250,y);q.moveTo(262,y);q.lineTo(274,y);q.stroke()}
+  q.strokeStyle='#f2d85f';q.lineWidth=4;q.beginPath();q.moveTo(200,166);q.lineTo(238,166);q.lineTo(256,180);q.lineTo(274,166);q.lineTo(312,166);q.stroke();
+  q.strokeStyle='#f0d95e';q.lineWidth=3;q.beginPath();q.moveTo(256,80);q.lineTo(256,150);q.stroke();
+  txt('SPD',25,55,'#f4f0dc','14px monospace');txt('ALT',420,55,'#f4f0dc','14px monospace');
+  txt('145',26,82,'#e6e8df','21px monospace');txt('2500',416,82,'#e6e8df','21px monospace');
+  txt('HDG',24,288,'#d7e2d4','14px monospace');txt('240',75,288,'#f1d65b','19px monospace');
+  txt('V/S',390,288,'#d7e2d4','14px monospace');txt('+000',435,288,'#f1d65b','17px monospace');
+  q.strokeStyle='#d7e1d4';q.strokeRect(220,130,72,48);
+ }else if(kind==='ND'){
+  q.fillStyle='#071a1d';q.fillRect(16,34,480,268);
+  q.strokeStyle='#55bda3';q.lineWidth=2;
+  for(const r of [45,88,132]){q.beginPath();q.arc(256,180,r,0,Math.PI*2);q.stroke()}
+  q.beginPath();q.moveTo(256,38);q.lineTo(256,300);q.moveTo(114,180);q.lineTo(398,180);q.stroke();
+  q.strokeStyle='#e5d35c';q.lineWidth=4;q.beginPath();q.moveTo(256,180);q.lineTo(256,112);q.lineTo(294,77);q.lineTo(320,56);q.stroke();
+  q.fillStyle='#d8d85e';q.beginPath();q.moveTo(256,155);q.lineTo(246,180);q.lineTo(266,180);q.fill();
+  txt('TRK 240',24,55,'#e4d65d','16px monospace');txt('MAP',430,55,'#9bd8c2','15px monospace');
+  txt('GS 145',24,288,'#e8e8d8','15px monospace');txt('WX',440,288,'#e8e8d8','15px monospace');
+ }else if(kind==='MCDU'){
+  q.fillStyle='#06110c';q.fillRect(12,12,488,296);
+  txt('MCDU 1',24,34,'#c7e5b7','18px monospace');
+  txt('   F-PLN',185,34,'#c7e5b7','18px monospace');
+  txt('LEBL/24L',24,68,'#e2e8c5','20px monospace');txt('----',390,68,'#e2e8c5','18px monospace');
+  const rows=[' BCN   240°  12.4',' T O C  FL120  ----',' DCT   145KT  ----',' LEPA  ----  ----'];
+  rows.forEach((v,i)=>txt(v,24,105+i*38,i===0?'#e6d85b':'#b8d7ae','17px monospace'));
+  txt('INSERT*',24,285,'#e5e4bd','15px monospace');txt('6L  6R',402,285,'#e5e4bd','14px monospace');
+ }else{
+  txt('ENG',22,48,'#d9d8b8','18px monospace');txt('1',165,48,'#d9d8b8','18px monospace');txt('2',355,48,'#d9d8b8','18px monospace');
+  const rows=['N1      0.0       0.0','EGT     18        18','FF      0.0       0.0','OIL     OK        OK','FUEL    0.0       0.0'];
+  rows.forEach((v,i)=>txt(v,28,92+i*38,i===0?'#e1d75d':'#b9d8c6','18px monospace'));
+ }
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
 }
 function cockpitScreen(x,y,z,w,h,kind){
@@ -498,6 +530,140 @@ const collar=new THREE.Mesh(new THREE.ConeGeometry(.42,.55,4),shirt);collar.posi
 const tie=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,4),new THREE.MeshStandardMaterial({color:0x9d2935,roughness:.7}));tie.position.set(0,4.85,-.54);pilot.add(tie);
 const cap=new THREE.Mesh(new THREE.CylinderGeometry(.72,.76,.35,18),uniform);cap.position.set(0,6.83,-.08);pilot.add(cap);
 const brim=new THREE.Mesh(new THREE.BoxGeometry(1.25,.1,.58),cockpitDark);brim.position.set(0,6.72,-.55);pilot.add(brim);
+
+// Airbus A320 flight deck detailing: FCU, EFIS panels, keypad, annunciators and cockpit trim.
+const panelFace=new THREE.MeshStandardMaterial({color:0x20292d,roughness:.72,metalness:.12});
+const panelEdge=new THREE.MeshStandardMaterial({color:0x788184,metalness:.55,roughness:.38});
+const buttonBlack=new THREE.MeshStandardMaterial({color:0x101619,roughness:.55});
+const buttonGreen=new THREE.MeshStandardMaterial({color:0x83a878,emissive:0x142014,roughness:.5});
+const buttonAmber=new THREE.MeshStandardMaterial({color:0xd6a84d,emissive:0x241300,roughness:.5});
+const buttonRed=new THREE.MeshStandardMaterial({color:0xa94a40,roughness:.5});
+const screenGlow=new THREE.MeshBasicMaterial({color:0x9bd8c8});
+function cockpitKnob(x,y,z,r=.22,h=.22,mat=buttonBlack){
+ const k=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),mat);k.rotation.x=Math.PI/2;k.position.set(x,y,z);cockpit.add(k);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,h+.025,12),panelEdge);cap.rotation.x=Math.PI/2;cap.position.set(x,y,z-.12);cockpit.add(cap);return k;
+}
+function cockpitPush(x,y,z,w=.24,h=.18,mat=buttonBlack){
+ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.16),mat);b.position.set(x,y,z);cockpit.add(b);return b;
+}
+function cockpitLabel(text,x,y,z,width=1.1){
+ const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');
+ q.clearRect(0,0,256,64);q.fillStyle='#d3d8c8';q.font='bold 28px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(text,128,32);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(width,.24),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+ m.position.set(x,y,z);cockpit.add(m);return m;
+}
+// FCU / glareshield with speed, heading, altitude and vertical-speed windows.
+cockpitBox(15.4,.85,1.05,0,5.55,-9.75,panelFace);
+for(let i=0;i<4;i++){
+ const x=[-5.25,-1.85,1.85,5.25][i];
+ const win=cockpitBox(1.5,.4,.06,x,5.68,-10.32,buttonBlack);
+ cockpitLabel(['SPD','HDG','ALT','V/S'][i],x,5.94,-10.36,.8);
+ cockpitKnob(x+(i%2===0?-.92:.92),5.48,-10.38,.25,.22);
+ for(let j=0;j<3;j++)cockpitPush(x-.32+j*.32,5.38,-10.38,.18,.13,j===1?buttonGreen:buttonBlack);
+}
+for(const x of [-7,-3.6,0,3.6,7]){cockpitKnob(x,5.5,-10.36,.18,.16);cockpitPush(x,5.12,-10.32,.42,.16,buttonAmber)}
+cockpitLabel('AP1  FD  A/THR',0,6.03,-10.36,3.2);
+// Display bezel screws, brightness controls and lower ECAM buttons.
+for(const x of [-5.1,-1.65,1.65,5.1]){
+ for(const side of [-1,1])cockpitKnob(x+side*1.72,3.7,-11.78,.11,.12);
+ cockpitKnob(x-1.42,2.52,-11.75,.13,.12);
+ cockpitKnob(x+1.42,2.52,-11.75,.13,.12);
+}
+for(let i=0;i<12;i++){
+ const x=-5.4+i*.98;
+ cockpitPush(x,1.05,-11.28,.48,.22,i%4===0?buttonAmber:buttonBlack);
+}
+cockpitLabel('ENG  BLEED  PRESS  ELEC',0,.76,-11.32,5.8);
+// MCDU keypads beneath the two control display units.
+for(const x of [-1.25,1.25]){
+ cockpitBox(2.35,1.75,.32,x,2.2,-5.35,panelFace);
+ for(let row=0;row<6;row++)for(let col=0;col<4;col++){
+  const bx=x-0.82+col*.54,by=2.78-row*.24;
+  cockpitPush(bx,by,-5.57,.42,.17,(row===0&&col===0)?buttonAmber:buttonBlack);
+ }
+ cockpitLabel('DIR  PROG  PERF',x,3.92,-5.55,1.8);
+}
+// Thrust quadrant: dual levers, detent slots, speed-brake and flap controls.
+cockpitBox(4.5,.25,5.8,0,2.45,-.4,panelFace);
+for(const x of [-.68,.68]){
+ const slot=cockpitBox(.32,.08,3.8,x,2.62,-.5,buttonBlack);
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,.14,3.5),panelEdge);rail.position.set(x,2.75,-.5);cockpit.add(rail);
+ const lever=new THREE.Mesh(new THREE.BoxGeometry(.2,1.05,.25),panelEdge);lever.position.set(x,3.2,-.25);lever.rotation.x=-.14;cockpit.add(lever);
+ const grip=new THREE.Mesh(new THREE.BoxGeometry(.62,.28,.7),buttonBlack);grip.position.set(x,3.72,-.28);cockpit.add(grip);
+ cockpitPush(x,2.78,-2.25,.25,.18,buttonAmber);
+}
+for(const x of [-1.75,1.75]){
+ const lever=new THREE.Mesh(new THREE.BoxGeometry(.16,.8,.18),panelEdge);lever.position.set(x,3.05,-2.35);cockpit.add(lever);
+ cockpitKnob(x,3.48,-2.5,.24,.18,x<0?buttonAmber:buttonBlack);
+}
+cockpitLabel('THRUST  SPEED BRK  FLAPS',0,2.95,1.05,4.2);
+// Radio / audio control panels on the pedestal side shoulders.
+for(const x of [-2.2,2.2]){
+ cockpitBox(1.05,.5,2.2,x,2.5,-3.9,panelFace);
+ for(let i=0;i<4;i++){cockpitKnob(x-.32+(i%2)*.62,2.68,-4.55+Math.floor(i/2)*.75,.13,.13)}
+}
+// Overhead: segmented panels, guarded switches, rotary selectors and status lamps.
+for(let panel=0;panel<5;panel++){
+ const x=-4+panel*2;
+ cockpitBox(1.72,.1,3.9,x,9.73,-1.5,panelFace);
+ cockpitLabel(['ELEC','ENG','BLEED','HYD','FUEL'][panel],x,9.62,-3.15,1.2);
+ for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+  const bx=x-.52+col*.52,bz=-2.65+row*1.08;
+  cockpitPush(bx,9.68,bz,.25,.11,(row+col+panel)%7===0?buttonAmber:buttonBlack);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),(row+col)%3===0?buttonGreen:screenGlow);lamp.position.set(bx,9.79,bz-.15);cockpit.add(lamp);
+ }
+ cockpitKnob(x+.58,9.65,-1.2,.19,.12);
+}
+// Windscreen structure, seals, central mullions and twin wiper arms.
+for(const x of [-7.95,-5.25,-.12,.12,5.25,7.95]){
+ const post=cockpitBox(.12,7.1,.22,x,7.1,-16.05,panelEdge);
+ post.rotation.z=x===-.12?-.02:0;
+}
+for(const x of [-6.4,-3.8,3.8,6.4]){
+ const seal=cockpitBox(.08,6.8,.12,x,7.1,-16.18,cockpitDark);
+}
+for(const x of [-4.6,4.6]){
+ const arm=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,4.2,8),panelEdge);
+ arm.position.set(x,4.1,-15.65);arm.rotation.z=x<0?-.32:.32;cockpit.add(arm);
+ const blade=new THREE.Mesh(new THREE.BoxGeometry(2.8,.08,.08),buttonBlack);blade.position.set(x,2.25,-15.65);blade.rotation.y=x<0?-.08:.08;cockpit.add(blade);
+}
+// Side consoles with circuit-breaker rows, ventilation slots and grab handles.
+for(const side of [-1,1]){
+ cockpitBox(1.3,1.6,12,side*7.35,2.4,-2.2,panelFace);
+ for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+  cockpitPush(side*7.35+(col-2)*.2,3.0-row*.23,-6+row*.05,.1,.1,(row+col)%6===0?buttonAmber:buttonBlack);
+ }
+ for(let i=0;i<5;i++){
+  const vent=cockpitBox(.7,.06,.12,side*7.35,1.8,-5+i*.45,panelEdge);
+ }
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.36,.055,8,18),panelEdge);handle.position.set(side*7.2,4.4,1.8);handle.rotation.x=Math.PI/2;cockpit.add(handle);
+}
+// Rudder pedal assemblies and floor rails in front of both seats.
+for(const x of [-2.7,2.7]){
+ cockpitBox(1.8,.12,3.4,x,.9,-8.1,cockpitMid);
+ for(const side of [-1,1]){
+  const rail=cockpitBox(.08,.08,2.6,x+side*.55,1.05,-8.2,panelEdge);
+  const pedal=cockpitBox(.62,.22,.35,x+side*.55,1.32,-9.1,panelFace);pedal.rotation.x=-.2;
+  for(let n=0;n<4;n++)cockpitBox(.08,.04,.06,x+side*.55-.2+n*.13,1.45,-9.3,buttonBlack);
+ }
+}
+// Seat cushions, headrests, armrests and harness details.
+for(const x of [-2.7,2.7]){
+ cockpitBox(2.7,.32,2.8,x,1.55,3.0,new THREE.MeshStandardMaterial({color:0x273b45,roughness:1}));
+ cockpitBox(2.65,.3,1.15,x,3.95,4.55,new THREE.MeshStandardMaterial({color:0x31434b,roughness:1}));
+ for(const side of [-1,1]){
+  cockpitBox(.16,2.8,.2,x+side*1.05,3.2,3.25,panelEdge);
+  const belt=cockpitBox(.09,2.5,.08,x+side*.72,3.5,3.15,new THREE.MeshStandardMaterial({color:0x9a9b91,roughness:1}));
+  belt.rotation.z=side*.28;
+ }
+}
+// Cabin lighting strips and dim red instrument hood edge.
+for(const x of [-6.8,-3.4,0,3.4,6.8]){
+ const light=new THREE.Mesh(new THREE.BoxGeometry(1.6,.06,.12),new THREE.MeshBasicMaterial({color:0x9db7ad}));
+ light.position.set(x,10.22,-2.2);cockpit.add(light);
+}
+cockpitLabel('A320 FLIGHT DECK',0,10.28,-2.5,2.8);
 
 const $=id=>document.getElementById(id);
 function updateUI(){
