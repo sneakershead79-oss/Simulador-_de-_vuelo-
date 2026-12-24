@@ -303,6 +303,71 @@ function serviceVehicle(x,z,type=0){
  return g;
 }
 for(let i=0;i<8;i++)serviceVehicle(275+(i%3)*20,-1780+i*48,i%4);
+// T2 terminal complex: separate main hall, satellite piers and remote stand apron.
+// Footprint and massing are reconstructed from the ENAIRE LEBL ground-movement chart;
+// architectural details are visual approximations pending a licensed AMB GLB tile import.
+const t2=new THREE.Group();t2.name='Terminal T2 · LEBL';airport.add(t2);
+const t2Concrete=new THREE.MeshStandardMaterial({color:0xb8b8b0,roughness:.82});
+const t2Glass=new THREE.MeshPhysicalMaterial({color:0x7fa7b4,metalness:.22,roughness:.24,transparent:true,opacity:.78});
+const t2Roof=new THREE.MeshStandardMaterial({color:0x727d7e,metalness:.16,roughness:.72});
+function t2Block(x,z,w,h,d){
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),t2Concrete);shell.position.set(x,h/2,z);shell.castShadow=true;shell.receiveShadow=true;t2.add(shell);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+3,1.4,d+3),t2Roof);roof.position.set(x,h+.5,z);t2.add(roof);
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(w*.9,h*.48,.6),t2Glass);glass.position.set(x,h*.48,z+d/2+.4);t2.add(glass);
+ for(let xx=x-w*.44;xx<x+w*.44;xx+=16){const mull=new THREE.Mesh(new THREE.BoxGeometry(.32,h*.5,.55),terminalFrame);mull.position.set(xx,h*.48,z+d/2+.75);t2.add(mull)}
+}
+t2Block(-620,980,520,27,105);
+t2Block(-920,1010,190,20,78);
+t2Block(-330,1030,170,23,84);
+t2Block(-660,820,310,16,42);
+for(let n=0;n<6;n++){
+ const x=-860+n*95,z=850;
+ const pier=new THREE.Mesh(new THREE.BoxGeometry(12,9,92),t2Glass);pier.position.set(x,8,z);t2.add(pier);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(15,1.2,96),t2Roof);roof.position.set(x,13,z);t2.add(roof);
+ const head=new THREE.Mesh(new THREE.BoxGeometry(18,8,12),t2Glass);head.position.set(x,7,z-48);t2.add(head);
+ const gateCanvas=document.createElement('canvas');gateCanvas.width=192;gateCanvas.height=72;
+ const gc=gateCanvas.getContext('2d');gc.fillStyle='#15364b';gc.fillRect(0,0,192,72);gc.fillStyle='#fff';gc.font='bold 42px Arial';gc.textAlign='center';gc.fillText('T2-'+(n+1),96,50);
+ const gateTex=new THREE.CanvasTexture(gateCanvas);gateTex.colorSpace=THREE.SRGBColorSpace;
+ const gateSign=new THREE.Mesh(new THREE.PlaneGeometry(8,3),new THREE.MeshBasicMaterial({map:gateTex}));gateSign.position.set(x,16,z-54);t2.add(gateSign);
+}
+const t2Apron=new THREE.Mesh(new THREE.BoxGeometry(700,.4,250),new THREE.MeshStandardMaterial({color:0x777e7e,roughness:1}));t2Apron.position.set(-620,-.55,650);airport.add(t2Apron);
+for(let n=0;n<8;n++){
+ const x=-930+n*88,z=540;
+ flatMark(airport,1.1,100,x,z,yellowMat,.05);
+ flatMark(airport,56,1.2,x,z+45,markingMat,.05);
+ parkedAircraft(x,z+95,Math.PI);
+}
+for(let n=0;n<8;n++){
+ const x=-970+n*105;
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,25,8),terminalFrame);pole.position.set(x,12,510);airport.add(pole);
+ const lamp=new THREE.Mesh(new THREE.BoxGeometry(7,.5,3),lightMat);lamp.position.set(x,25,510);airport.add(lamp);
+}
+// Cargo terminal, logistics warehouses and freight apron.
+const cargo=new THREE.Group();cargo.name='Terminal de carga · LEBL';airport.add(cargo);
+for(let n=0;n<5;n++){
+ const x=-1570+n*150,z=1150+(n%2)*75;
+ const wh=new THREE.Mesh(new THREE.BoxGeometry(132,22,82),new THREE.MeshStandardMaterial({color:n%2?0xa9b0ad:0xc0c2ba,roughness:.86}));wh.position.set(x,11,z);wh.castShadow=true;wh.receiveShadow=true;cargo.add(wh);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(136,2,86),t2Roof);roof.position.set(x,23,z);cargo.add(roof);
+ for(let k=0;k<5;k++){const door=new THREE.Mesh(new THREE.BoxGeometry(13,10,.5),t2Glass);door.position.set(x-48+k*24,7,z+41.5);cargo.add(door)}
+}
+const cargoApron=new THREE.Mesh(new THREE.BoxGeometry(620,.35,230),new THREE.MeshStandardMaterial({color:0x737b7c,roughness:1}));cargoApron.position.set(-1260,-.6,900);airport.add(cargoApron);
+// Air traffic control towers, with glazed cabs, antennae and service bases.
+function controlTower(x,z,height,label){
+ const tower=new THREE.Group();tower.position.set(x,0,z);airport.add(tower);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(26,12,24),t2Concrete);base.position.y=6;tower.add(base);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(9,height-12,9),new THREE.MeshStandardMaterial({color:0xc6c8c3,roughness:.72}));shaft.position.y=(height+12)/2;tower.add(shaft);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(27,10,27),new THREE.MeshPhysicalMaterial({color:0x4c7887,metalness:.25,roughness:.18,transparent:true,opacity:.88}));cab.position.y=height;tower.add(cab);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(30,2,30),t2Roof);roof.position.y=height+6;tower.add(roof);
+ const mast=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,14,8),terminalFrame);mast.position.y=height+14;tower.add(mast);
+}
+controlTower(1690,-1180,72,'TWR SUR');
+controlTower(1460,640,58,'TWR ESTE');
+// Perimeter service roads and airport access road, kept visually distinct from taxiways.
+const accessRoadMat=new THREE.MeshStandardMaterial({color:0x343b3e,roughness:1});
+for(const [x,z,w,d] of [[-900,-2250,2200,20],[-1100,1500,1800,20],[1850,-300,20,1900],[-1850,800,20,1300]]){
+ const road=new THREE.Mesh(new THREE.BoxGeometry(w,.28,d),accessRoadMat);road.position.set(x,-.78,z);airport.add(road);
+ for(let n=-Math.floor(w/2)+25;n<w/2-10;n+=48)if(w>d)flatMark(airport,1.1,20,x+n,z,markingMat,-.62);
+}
 // Apron floodlight masts
 for(const x of [180,360,560,740])for(const z of [-260,430]){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,34,8),new THREE.MeshStandardMaterial({color:0x737d7e}));pole.position.set(x,17,z);airport.add(pole);
