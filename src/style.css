@@ -49,3 +49,18 @@ footer{max-width:1440px;margin:0 auto;padding:0 18px 22px;color:#708695;font-siz
 .scene-loading{position:absolute;left:14px;bottom:14px;z-index:3;max-width:calc(100% - 28px);padding:9px 12px;border:1px solid #6b8c91aa;border-radius:8px;background:rgba(5,14,20,.88);backdrop-filter:blur(8px);color:#d6e8e5;font:10px 'DM Mono',monospace;letter-spacing:.07em;box-shadow:0 6px 24px #0005}
 .scene-loading.loaded{border-color:#5bbd9d;color:#a6f1d4}
 .scene-loading.error{border-color:#c77d63;color:#ffd0bb}
+
+
+.camera-picker{position:absolute;z-index:4;right:14px;top:14px;width:min(225px,58%);padding:9px 10px;background:rgba(5,14,20,.9);border:1px solid #ffffff35;border-radius:9px;backdrop-filter:blur(10px);box-shadow:0 6px 24px #0005}
+.camera-picker label{display:block;font:10px 'DM Mono',monospace;letter-spacing:.13em;color:#8fe2cf;margin:0 0 6px}
+.camera-picker select{width:100%;padding:9px 8px;background:#102331;border-color:#416071;font-size:11px}
+.camera-tip{font:9px 'DM Mono',monospace;color:#a8bdc9;margin-top:6px;line-height:1.35}
+#scene:has(.camera-picker) canvas{cursor:grab}
+#scene:has(.camera-picker) canvas:active{cursor:grabbing}
+@media(max-width:520px){
+ .camera-picker{right:8px;top:54px;width:180px;padding:7px}
+ .camera-picker label{font-size:9px}
+ .camera-picker select{font-size:10px;padding:7px 6px}
+ .camera-tip{font-size:8px}
+ .scene-tag{left:8px;top:8px;font-size:9px;padding:6px 7px;max-width:42%;line-height:1.35}
+}
