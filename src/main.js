@@ -49,21 +49,121 @@ document.querySelector('#app').innerHTML = `
 `;
 
 const mount = document.getElementById('scene');
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9bc5d6); scene.fog = new THREE.Fog(0x9bc5d6, 500, 3000);
-const camera = new THREE.PerspectiveCamera(55, mount.clientWidth/mount.clientHeight, .1, 5000);
-camera.position.set(0,95,210);
-const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(mount.clientWidth,mount.clientHeight); renderer.shadowMap.enabled=true; mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x596b75,2));
-const sun = new THREE.DirectionalLight(0xffffff,2.1); sun.position.set(-100,250,100); sun.castShadow=true; scene.add(sun);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:0x66865a})); ground.rotation.x=-Math.PI/2; ground.position.y=-1; ground.receiveShadow=true; scene.add(ground);
-const runway = new THREE.Mesh(new THREE.BoxGeometry(90,1,1250),new THREE.MeshStandardMaterial({color:0x343b40})); runway.position.set(0,0,-300); runway.receiveShadow=true; scene.add(runway);
-const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
-for(let z=-900;z<300;z+=90){const mark=new THREE.Mesh(new THREE.BoxGeometry(2,.3,42),lineMat);mark.position.set(0,.7,z);scene.add(mark)}
-for(const x of [-43,43]){const edge=new THREE.Mesh(new THREE.BoxGeometry(1,.3,1250),lineMat);edge.position.set(x,.7,-300);scene.add(edge)}
-// Taxiways and simplified terminal
-const taxi=new THREE.Mesh(new THREE.BoxGeometry(35,.5,700),new THREE.MeshStandardMaterial({color:0x555d61}));taxi.position.set(100,-.2,-350);scene.add(taxi);
-const terminal=new THREE.Mesh(new THREE.BoxGeometry(260,24,65),new THREE.MeshStandardMaterial({color:0xb6c1c4}));terminal.position.set(245,12,100);scene.add(terminal);
-for(let x=145;x<350;x+=35){const glass=new THREE.Mesh(new THREE.BoxGeometry(22,9,1),new THREE.MeshStandardMaterial({color:0x3e8294,metalness:.3,roughness:.2}));glass.position.set(x,12,66);scene.add(glass)}
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc6dc);
+scene.fog = new THREE.Fog(0x9bc6dc, 1800, 6500);
+const camera = new THREE.PerspectiveCamera(62, mount.clientWidth/mount.clientHeight, .1, 12000);
+camera.position.set(0,12,0);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(mount.clientWidth,mount.clientHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd8edff,0x59644b,2.1));
+const sun = new THREE.DirectionalLight(0xffedcf,2.7);
+sun.position.set(-900,1300,-400);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-1400;sun.shadow.camera.right=1400;sun.shadow.camera.top=1400;sun.shadow.camera.bottom=-1400;
+scene.add(sun);
+const groundCanvas=document.createElement('canvas');groundCanvas.width=512;groundCanvas.height=512;
+const gctx=groundCanvas.getContext('2d');gctx.fillStyle='#667b52';gctx.fillRect(0,0,512,512);
+for(let i=0;i<18000;i++){const c=75+Math.floor(Math.random()*42);gctx.fillStyle='rgba('+c+','+(c+18)+','+(c-28)+',0.28)';gctx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}
+const grassTex=new THREE.CanvasTexture(groundCanvas);grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(28,28);grassTex.colorSpace=THREE.SRGBColorSpace;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshStandardMaterial({map:grassTex,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-2;ground.receiveShadow=true;scene.add(ground);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,3000),new THREE.MeshStandardMaterial({color:0x3b91ad,roughness:.35,metalness:.12}));
+sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.7,-3900);scene.add(sea);
+const airport=new THREE.Group();scene.add(airport);
+const asphaltMat=new THREE.MeshStandardMaterial({color:0x30383d,roughness:.95});
+const shoulderMat=new THREE.MeshStandardMaterial({color:0x777b78,roughness:1});
+const markingMat=new THREE.MeshBasicMaterial({color:0xf2f1e8});
+const yellowMat=new THREE.MeshBasicMaterial({color:0xf0c94c});
+const lightMat=new THREE.MeshStandardMaterial({color:0xbfe9ff,emissive:0x7bcfff,emissiveIntensity:1.7});
+function flatMark(parent,w,l,x,z,mat=markingMat,y=.48){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.035,l),mat);m.position.set(x,y,z);parent.add(m);return m}
+function runwayLabel(parent,text,x,z,rot=0){
+ const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d');q.clearRect(0,0,256,128);q.fillStyle='#f7f7ee';q.font='bold 92px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(text,128,66);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(24,12),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+ m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,.53,z);parent.add(m);
+}
+function makeRunway(x,z,length,width,yaw,labelA,labelB){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;airport.add(g);
+ const shoulder=new THREE.Mesh(new THREE.BoxGeometry(width+14,.5,length+24),shoulderMat);shoulder.position.y=-.45;g.add(shoulder);
+ const r=new THREE.Mesh(new THREE.BoxGeometry(width,.55,length),asphaltMat);r.position.y=-.12;r.receiveShadow=true;g.add(r);
+ flatMark(g,1.3,length-30, -width/2+3,0,markingMat,.2);flatMark(g,1.3,length-30,width/2-3,0,markingMat,.2);
+ for(let zz=-length/2+70;zz<length/2-40;zz+=48)flatMark(g,1.2,22,0,zz,markingMat,.22);
+ for(const sign of [-1,1]){
+  const endZ=sign*(length/2-55);
+  for(let n=0;n<12;n++)flatMark(g,1.5,18,-width/2+8+n*3.1,endZ,markingMat,.23);
+  for(const off of [-13,13])flatMark(g,7,45,off,sign*(length/2-190),markingMat,.23);
+  for(let row=0;row<3;row++)for(let col=0;col<2;col++)flatMark(g,2,18,-width/2+13+col*5,sign*(length/2-270-row*42),markingMat,.23);
+  runwayLabel(g,sign>0?labelB:labelA,0,sign*(length/2-35),sign>0?Math.PI:0);
+ }
+ for(let zz=-length/2+30;zz<=length/2-30;zz+=55)for(const xx of [-width/2-3,width/2+3]){
+  const l=new THREE.Mesh(new THREE.BoxGeometry(1.3,.6,1.3),lightMat);l.position.set(xx,.1,zz);g.add(l);
+ }
+ return g;
+}
+// LEBL layout: two parallel 06/24 runways and the transverse 02/20 runway.
+makeRunway(0,0,2100,60,0,'06L','24R');
+makeRunway(-190,0,1740,60,0,'06R','24L');
+makeRunway(-65,30,1500,48,Math.PI/3,'02','20');
+function taxiway(x,z,w,l,yaw=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;airport.add(g);
+ const t=new THREE.Mesh(new THREE.BoxGeometry(w,.35,l),new THREE.MeshStandardMaterial({color:0x555d5d,roughness:1}));t.position.y=-.45;g.add(t);
+ for(let zz=-l/2+25;zz<l/2-15;zz+=28)flatMark(g,.35,18,0,zz,yellowMat,-.24);
+ return g;
+}
+taxiway(100,0,28,1850);taxiway(-300,0,26,1700);taxiway(250,-360,30,620);
+taxiway(250,320,30,650);
+function building(x,z,w,h,d,color=0xb9c2c2){
+ const b=new THREE.Group();b.position.set(x,0,z);airport.add(b);
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.78}));shell.position.y=h/2-1;shell.castShadow=true;shell.receiveShadow=true;b.add(shell);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+3,1.2,d+3),new THREE.MeshStandardMaterial({color:0x737d80,roughness:.8}));roof.position.y=h;b.add(roof);
+ for(let xx=-w/2+12;xx<w/2-8;xx+=18){const win=new THREE.Mesh(new THREE.BoxGeometry(11,Math.max(3,h*.38),.35),new THREE.MeshStandardMaterial({color:0x356b7b,metalness:.25,roughness:.24,emissive:0x10232b}));win.position.set(xx,h*.53,d/2+.22);b.add(win)}
+ return b;
+}
+building(470,-180,440,35,110,0xb6c1c3);
+building(540,40,260,22,70,0x9faeb0);
+building(360,420,180,18,90,0xaab4b4);
+building(-570,150,230,24,90,0x9da8a9);
+building(-480,-420,190,20,80,0xaab3b1);
+// Apron, stands, gate markings and jet bridges
+const apron=new THREE.Mesh(new THREE.BoxGeometry(650,.45,560),new THREE.MeshStandardMaterial({color:0x777e7e,roughness:1}));apron.position.set(470,-.55,120);airport.add(apron);
+for(let i=0;i<9;i++){
+ const z=-110+i*58;
+ flatMark(airport,2,38,190,z,yellowMat,.0);
+ flatMark(airport,60,2,245,z,markingMat,.0);
+ const bridge=new THREE.Mesh(new THREE.BoxGeometry(42,5,7),new THREE.MeshStandardMaterial({color:0xbfc8c7,metalness:.25,roughness:.6}));bridge.position.set(300,8,z);airport.add(bridge);
+ const support=new THREE.Mesh(new THREE.BoxGeometry(5,8,5),new THREE.MeshStandardMaterial({color:0x899394}));support.position.set(318,4,z);airport.add(support);
+}
+// Apron floodlight masts
+for(const x of [180,360,560,740])for(const z of [-260,430]){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,34,8),new THREE.MeshStandardMaterial({color:0x737d7e}));pole.position.set(x,17,z);airport.add(pole);
+ const lamp=new THREE.Mesh(new THREE.BoxGeometry(10,1,4),lightMat);lamp.position.set(x,34,z);airport.add(lamp);
+}
+// Airport perimeter road and distant industrial blocks
+const roadMat=new THREE.MeshStandardMaterial({color:0x41494b,roughness:1});
+for(const [x,z,w,d] of [[-900,850,1800,18],[900,-850,1800,18],[1100,0,18,1700]]){
+ const road=new THREE.Mesh(new THREE.BoxGeometry(w,.25,d),roadMat);road.position.set(x,-.8,z);airport.add(road);
+}
+for(let i=0;i<26;i++){
+ const x=-1300+(i%13)*210,z=1050+Math.floor(i/13)*180;
+ building(x,z,100+Math.random()*70,18+Math.random()*24,80+Math.random()*55,0x9b9e99);
+}
+// Distant low hills and coastal skyline
+const hillMat=new THREE.MeshStandardMaterial({color:0x718a79,roughness:1});
+for(let i=0;i<22;i++){const h=100+Math.random()*190;const hill=new THREE.Mesh(new THREE.ConeGeometry(180+Math.random()*180,h,8),hillMat);hill.position.set(-2500+i*240,h/2-5,-2200-Math.random()*500);scene.add(hill)}
+const cityMat=new THREE.MeshStandardMaterial({color:0xa7b0b0,roughness:.9});
+for(let i=0;i<45;i++){const h=18+Math.random()*70;const b=new THREE.Mesh(new THREE.BoxGeometry(35+Math.random()*40,h,35+Math.random()*40),cityMat);b.position.set(-1600+Math.random()*3200,h/2-1,-1750-Math.random()*450);scene.add(b)}
+// Soft volumetric-looking cloud banks
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
+for(let i=0;i<34;i++){const cloud=new THREE.Group();const cx=-1800+Math.random()*3600,cz=-2600+Math.random()*1800,cy=430+Math.random()*260;for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(45+Math.random()*38,12,8),cloudMat);puff.scale.set(1.7,.55,1);puff.position.set((j-2)*52,Math.random()*16,Math.random()*24);cloud.add(puff)}cloud.position.set(cx,cy,cz);scene.add(cloud)}
+
 // Stylized A320 airframe
 const plane=new THREE.Group(); scene.add(plane);
 const white=new THREE.MeshStandardMaterial({color:0xe9edf0,metalness:.25,roughness:.38});
@@ -75,16 +175,83 @@ const wing=new THREE.Mesh(new THREE.BoxGeometry(82,1.4,13),white);wing.position.
 const htail=new THREE.Mesh(new THREE.BoxGeometry(30,1,7),white);htail.position.set(0,3,23);plane.add(htail);
 const fin=new THREE.Mesh(new THREE.BoxGeometry(1.3,13,9),white);fin.position.set(0,8,22);plane.add(fin);
 for(const x of [-19,19]){const eng=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,11,16),dark);eng.rotation.x=Math.PI/2;eng.position.set(x,-3,1);plane.add(eng)}
-plane.position.set(0,8,250); plane.rotation.y=Math.PI;
+plane.position.set(0,8,-850); plane.rotation.y=Math.PI;
 let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='PARKED', elapsed=0;
 const exteriorParts=[fus,nose,tail,wing,htail,fin,...plane.children.filter(o=>![fus,nose,tail,wing,htail,fin].includes(o))];
 const cockpit=new THREE.Group();plane.add(cockpit);
-const darkCockpit=new THREE.MeshStandardMaterial({color:0x101c25,roughness:.7});
-const dash=new THREE.Mesh(new THREE.BoxGeometry(15,2.1,2.4),darkCockpit);dash.position.set(0,1.2,-11);cockpit.add(dash);
-const glare=new THREE.Mesh(new THREE.BoxGeometry(16,.45,2.8),new THREE.MeshStandardMaterial({color:0x263b49}));glare.position.set(0,2.45,-11.2);cockpit.add(glare);
-const windscreen=new THREE.Mesh(new THREE.PlaneGeometry(15,6),new THREE.MeshBasicMaterial({color:0x8bc9df,transparent:true,opacity:.13,side:THREE.DoubleSide}));windscreen.position.set(0,5,-18);cockpit.add(windscreen);
-for(const x of [-7.6,7.6]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,6,.45),darkCockpit);post.position.set(x,5,-17.8);cockpit.add(post)}
-const cockpitPanel=new THREE.Mesh(new THREE.BoxGeometry(12,.25,1.3),new THREE.MeshStandardMaterial({color:0x0b1219}));cockpitPanel.position.set(0,2.45,-10.1);cockpit.add(cockpitPanel);
+const cockpitDark=new THREE.MeshStandardMaterial({color:0x111a21,roughness:.72});
+const cockpitMid=new THREE.MeshStandardMaterial({color:0x26343b,roughness:.68});
+const cockpitTrim=new THREE.MeshStandardMaterial({color:0x58656a,metalness:.35,roughness:.5});
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x7eb8ce,transparent:true,opacity:.12,roughness:.08,metalness:.05,side:THREE.DoubleSide});
+function cockpitBox(w,h,d,x,y,z,mat=cockpitDark){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);cockpit.add(m);return m}
+function displayTexture(kind){
+ const c=document.createElement('canvas');c.width=512;c.height=320;const q=c.getContext('2d');
+ q.fillStyle='#050d13';q.fillRect(0,0,512,320);q.strokeStyle='#35b6a3';q.lineWidth=3;q.strokeRect(12,12,488,296);
+ q.fillStyle='#9de8d7';q.font='bold 25px monospace';q.fillText(kind,26,42);
+ q.strokeStyle='#69b6d2';q.lineWidth=4;
+ if(kind==='PFD'){q.fillStyle='#173c65';q.fillRect(20,60,472,118);q.fillStyle='#765b37';q.fillRect(20,178,472,110);q.strokeStyle='#e7d86d';q.beginPath();q.moveTo(20,175);q.lineTo(492,175);q.stroke();q.strokeStyle='#f1d56c';q.beginPath();q.moveTo(256,80);q.lineTo(256,270);q.moveTo(190,175);q.lineTo(322,175);q.stroke()}
+ else if(kind==='ND'){q.strokeStyle='#54c9a8';q.beginPath();q.arc(256,180,105,0,Math.PI*2);q.stroke();q.beginPath();q.moveTo(256,70);q.lineTo(256,285);q.moveTo(145,180);q.lineTo(367,180);q.stroke();q.strokeStyle='#e3d45e';q.beginPath();q.moveTo(256,180);q.lineTo(300,100);q.lineTo(340,70);q.stroke()}
+ else {q.fillStyle='#d9b66d';q.font='20px monospace';q.fillText('ENG 1         ENG 2',28,100);q.fillText('N1   0.0       0.0',28,150);q.fillText('FUEL           HYD',28,205);q.fillText('STATUS         DOOR',28,260)}
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+function cockpitScreen(x,y,z,w,h,kind){
+ const frame=cockpitBox(w+.45,h+.45,.45,x,y,z,cockpitTrim);
+ const screen=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:displayTexture(kind)}));
+ screen.position.set(x,y,z-.24);cockpit.add(screen);return frame;
+}
+// Cockpit sidewalls and forward windscreen structure
+cockpitBox(17,.6,34,0,1.2,2,cockpitMid);
+cockpitBox(.6,8,28,-8.2,5,-4,cockpitMid);cockpitBox(.6,8,28,8.2,5,-4,cockpitMid);
+cockpitBox(17,.5,2.4,0,10.5,-5,cockpitDark);
+for(const x of [-7.8,-2.65,2.65,7.8]){
+ const pane=new THREE.Mesh(new THREE.PlaneGeometry(4.7,6.6),glassMat);pane.position.set(x,7.1,-16.2);cockpit.add(pane);
+ const pillar=cockpitBox(.28,7,.38,x,7.1,-16.25,cockpitTrim);
+}
+cockpitBox(16,.35,.5,0,3.8,-17,cockpitTrim);
+// Main instrument glareshield and six Airbus-style display units
+cockpitBox(16,2.4,2.4,0,3.5,-10.7,cockpitDark);
+cockpitBox(16,.35,2.7,0,4.85,-10.6,cockpitMid);
+cockpitScreen(-5.1,3.7,-12.05,3.5,2.25,'PFD');
+cockpitScreen(-1.65,3.7,-12.05,3.5,2.25,'ND');
+cockpitScreen(1.65,3.7,-12.05,3.5,2.25,'ND');
+cockpitScreen(5.1,3.7,-12.05,3.5,2.25,'PFD');
+cockpitScreen(-2.2,1.9,-11.6,3.1,1.45,'ECAM');
+cockpitScreen(2.2,1.9,-11.6,3.1,1.45,'ECAM');
+// Center pedestal with thrust levers and MCDU screens
+cockpitBox(5.5,1.3,10,0,2.15,-1.5,cockpitMid);
+cockpitBox(4.5,.18,7,0,2.9,-1.8,cockpitDark);
+for(const x of [-.65,.65]){
+ const lever=new THREE.Mesh(new THREE.BoxGeometry(.22,1.25,.25),cockpitTrim);lever.position.set(x,3.5,-1.1);cockpit.add(lever);
+ const knob=new THREE.Mesh(new THREE.BoxGeometry(.65,.22,.55),new THREE.MeshStandardMaterial({color:0xd3a74d}));knob.position.set(x,4.15,-1.1);cockpit.add(knob);
+}
+for(const x of [-1.25,1.25])cockpitScreen(x,3.1,-5.7,1.35,1.2,'MCDU');
+// Overhead panel and rows of switches
+cockpitBox(10,.6,5,0,10.1,-1.5,cockpitMid);
+for(let row=0;row<3;row++)for(let col=0;col<9;col++){
+ const sw=cockpitBox(.5,.18,.45,-4+col*1,row*0.0+10.55,-3.1+row*1.35,cockpitTrim);
+}
+for(const x of [-2.7,2.7]){
+ // Pilot seats and seat backs
+ const seatBack=cockpitBox(2.5,4.8,1,x,4.1,4.1,cockpitDark);
+ const cushion=cockpitBox(2.5,.7,2.6,x,1.8,2.8,cockpitMid);
+ const headrest=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.35,.8),cockpitDark);headrest.position.set(x,6.9,4.15);cockpit.add(headrest);
+ // Sidestick and armrest
+ cockpitBox(.65,1.2,.65,x+(x<0?1.8:-1.8),2.9,-2.2,cockpitDark);
+ const stick=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,1.25,10),cockpitTrim);stick.position.set(x+(x<0?1.8:-1.8),3.7,-2.2);cockpit.add(stick);
+ const grip=new THREE.Mesh(new THREE.BoxGeometry(.7,.25,.5),new THREE.MeshStandardMaterial({color:0x171c20}));grip.position.set(x+(x<0?1.8:-1.8),4.3,-2.2);cockpit.add(grip);
+}
+// Pilot seen from behind: shoulders, torso, head and headset
+const pilot=new THREE.Group();cockpit.add(pilot);pilot.position.set(-2.7,0,2.25);
+const uniform=new THREE.MeshStandardMaterial({color:0x182b3c,roughness:.85});
+const skin=new THREE.MeshStandardMaterial({color:0xb88769,roughness:.9});
+const hair=new THREE.MeshStandardMaterial({color:0x24201e,roughness:1});
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(1.05,2.1,5,10),uniform);torso.position.set(0,3.7,0);pilot.add(torso);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,.55,12),skin);neck.position.set(0,5.15,-.02);pilot.add(neck);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.78,18,14),skin);head.scale.set(1,1.12,.95);head.position.set(0,6.05,-.08);pilot.add(head);
+const haircap=new THREE.Mesh(new THREE.SphereGeometry(.8,18,10,0,Math.PI*2,0,Math.PI*.52),hair);haircap.position.set(0,6.25,-.08);pilot.add(haircap);
+const headset=new THREE.Mesh(new THREE.TorusGeometry(.86,.12,8,24,Math.PI),cockpitDark);headset.position.set(0,6.12,-.1);headset.rotation.z=Math.PI;pilot.add(headset);
+for(const x of [-.82,.82]){const ear=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.42,12),cockpitDark);ear.rotation.z=Math.PI/2;ear.position.set(x,6.1,-.05);pilot.add(ear)}
+const shoulderBar=new THREE.Mesh(new THREE.BoxGeometry(2.2,.22,.28),new THREE.MeshStandardMaterial({color:0x9c9b8c}));shoulderBar.position.set(0,4.85,.85);pilot.add(shoulderBar);
 const $=id=>document.getElementById(id);
 function updateUI(){
  $('ias').textContent=Math.round(speed);$('iasbar').style.width=Math.min(speed/180*100,100)+'%';
@@ -98,8 +265,8 @@ $('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'DOWN':
 $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'SET':'RELEASED'};
 $('start').onclick=()=>{active=true;paused=false;phase='TAXI';brake=false;$('brake').textContent='RELEASED';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE'};
-$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='PARKED';brake=true;gearDown=true;plane.position.set(0,8,250);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='DOWN';$('brake').textContent='SET';updateUI()};
-$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CAM 01 · COCKPIT','CAM 02 · TOWER VIEW','CAM 03 · CHASE VIEW'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
+$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='PARKED';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,Math.PI,0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='DOWN';$('brake').textContent='SET';updateUI()};
+$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CAM 01 · COCKPIT 3P','CAM 02 · AIRPORT OVERVIEW','CAM 03 · CHASE VIEW'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
 $('camera').textContent='CHANGE VIEW · COCKPIT';
 const keyState={};window.addEventListener('keydown',e=>{keyState[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false});
 function keyboardControls(){const pairs=[['w','pitch',1],['s','pitch',-1],['a','bank',-1],['d','bank',1],['q','rudder',-1],['e','rudder',1]];for(const [k,id,dir] of pairs){if(keyState[k])$(id).value=THREE.MathUtils.clamp(Number($(id).value)+dir*(id==='pitch'?.45:.8),Number($(id).min),Number($(id).max));}if(keyState['arrowup'])$('throttle').value=Math.min(100,Number($('throttle').value)+.5);if(keyState['arrowdown'])$('throttle').value=Math.max(0,Number($('throttle').value)-.5);if(keyState[' ']){keyState[' ']=false;$('pause').click()}['throttle','pitch','bank','rudder'].forEach(id=>$(id).dispatchEvent(new Event('input')))}
@@ -126,9 +293,9 @@ function animate(){
   if(altitude>50)phase='AIRBORNE';else if(speed>35)phase='TAKEOFF ROLL';else phase='TAXI';
  }
  keyboardControls();
- if(cam===0){const cp=plane.localToWorld(new THREE.Vector3(0,5.3,-7));const ct=plane.localToWorld(new THREE.Vector3(0,4.7,-110));camera.position.lerp(cp,.16);camera.up.set(0,1,0);camera.lookAt(ct)}else{const target=cam===1?new THREE.Vector3(0,75,-220):new THREE.Vector3(plane.position.x+70,plane.position.y+35,plane.position.z+100);camera.position.lerp(target,.025);camera.lookAt(cam===1?new THREE.Vector3(0,0,-200):plane.position)}
+ if(cam===0){const cp=plane.localToWorld(new THREE.Vector3(2.7,9.3,11.5));const ct=plane.localToWorld(new THREE.Vector3(0,5.1,-28));camera.position.lerp(cp,.12);const up=plane.localToWorld(new THREE.Vector3(0,1,0)).sub(plane.position).normalize();camera.up.lerp(up,.12);camera.lookAt(ct)}else{const target=cam===1?new THREE.Vector3(0,120,-100):new THREE.Vector3(plane.position.x+100,plane.position.y+55,plane.position.z-150);camera.position.lerp(target,.035);camera.lookAt(plane.position)}
  renderer.render(scene,camera);updateUI();
 }
 const clock=new THREE.Clock();
 window.addEventListener('resize',()=>{camera.aspect=mount.clientWidth/mount.clientHeight;camera.updateProjectionMatrix();renderer.setSize(mount.clientWidth,mount.clientHeight)});
-cockpit.visible=true;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CAM 01 · COCKPIT';updateUI();animate();
+cockpit.visible=true;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CAM 01 · COCKPIT 3P';updateUI();animate();
