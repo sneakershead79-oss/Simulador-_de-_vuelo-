@@ -5,7 +5,7 @@ document.querySelector('#app').innerHTML = `
 <header><div><div class="brand">BCN<span>FLIGHT</span> LAB</div><div class="sub">A320 · SIMULADOR EDUCATIVO</div></div><div class="status" id="status">● ESTACIONADO · LEBL</div></header>
 <main>
 <section>
- <div class="panel"><div class="panel-title"><span>VISTA EXTERIOR · BARCELONA-EL PRAT</span><span>LEBL / PISTA 24L · ESCENARIO</span></div><div id="scene"><div class="scene-tag" id="viewtag">CÁMARA 01 · VISTA TORRE</div></div></div>
+ <div class="panel"><div class="panel-title"><span>VISTA 3D · CABINA AIRBUS A320</span><span>LEBL · BARCELONA-EL PRAT</span></div><div id="scene"><div class="scene-tag" id="viewtag">PUESTO DE PILOTAJE · CAPITÁN</div></div></div>
  <div class="panel" style="margin-top:14px"><div class="panel-title"><span>CABINA DE VUELO · INSTRUMENTOS PRINCIPALES</span><span>DATOS DEL SIMULADOR</span></div>
   <div class="instruments">
    <div class="instrument"><h3>VELOCIDAD INDICADA</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">NUDOS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">OBJETIVO / VLS / VAPP · INDICACIÓN DE PRÁCTICA</div></div>
@@ -679,7 +679,7 @@ $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'ACTIVADO':'LI
 $('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;if(motionEnabled&&Number($('throttle').value)<5){$('throttle').value=62;$('throttle').dispatchEvent(new Event('input'))}$('brake').textContent='LIBERADO';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
 $('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,-THREE.MathUtils.degToRad(240),0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
-$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CÁMARA 01 · CABINA (3.ª PERSONA)','CÁMARA 02 · VISTA GENERAL DEL AEROPUERTO','CÁMARA 03 · SEGUIMIENTO EXTERIOR'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
+$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CABINA A320 · PERSPECTIVA DEL COMANDANTE','VISTA GENERAL · AEROPUERTO LEBL','VISTA EXTERIOR · SEGUIMIENTO'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
 $('camera').textContent='CAMBIAR VISTA · CABINA';
 
 async function enableMotion(){
@@ -742,10 +742,16 @@ function animate(){
   if(altitude>50)phase='EN VUELO';else if(speed>35)phase='CARRERA DE DESPEGUE';else phase='RODAJE';
  }
  keyboardControls();
- if(cam===0){const cp=plane.localToWorld(new THREE.Vector3(2.7,9.3,11.5));const ct=plane.localToWorld(new THREE.Vector3(0,5.1,-28));camera.position.lerp(cp,.12);const up=plane.localToWorld(new THREE.Vector3(0,1,0)).sub(plane.position).normalize();camera.up.lerp(up,.12);camera.lookAt(ct)}else{if(cam===1){const overview=new THREE.Vector3(0,120,-100);camera.position.lerp(overview,.035);camera.lookAt(plane.position)}
+ if(cam===0){
+  // Perspectiva sentada del comandante: ojos sobre el asiento izquierdo, mirando al parabrisas y al panel A320.
+  const cp=plane.localToWorld(new THREE.Vector3(-2.7,6.05,.72));
+  const ct=plane.localToWorld(new THREE.Vector3(-1.65,4.55,-14.8));
+  camera.fov=72;camera.updateProjectionMatrix();camera.position.lerp(cp,.16);
+  const up=plane.localToWorld(new THREE.Vector3(0,1,0)).sub(plane.position).normalize();camera.up.lerp(up,.16);camera.lookAt(ct);
+ }else{camera.fov=62;camera.updateProjectionMatrix();if(cam===1){const overview=new THREE.Vector3(0,120,-100);camera.position.lerp(overview,.035);camera.lookAt(plane.position)}
  else {const behind=new THREE.Vector3(0,55,155);behind.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.position.lerp(behind,.08);const ahead=new THREE.Vector3(0,4,-90);ahead.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.lookAt(ahead)}}
  renderer.render(scene,camera);updateUI();
 }
 const clock=new THREE.Clock();
 window.addEventListener('resize',()=>{camera.aspect=mount.clientWidth/mount.clientHeight;camera.updateProjectionMatrix();renderer.setSize(mount.clientWidth,mount.clientHeight)});
-cockpit.visible=true;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CÁMARA 01 · CABINA (3.ª PERSONA)';updateUI();animate();
+cockpit.visible=true;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CABINA A320 · PERSPECTIVA DEL COMANDANTE';camera.fov=72;camera.updateProjectionMatrix();updateUI();animate();
