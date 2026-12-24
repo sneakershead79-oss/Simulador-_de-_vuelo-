@@ -382,6 +382,41 @@ for(let i=0;i<26;i++){
  const x=-1300+(i%13)*210,z=1050+Math.floor(i/13)*180;
  building(x,z,100+Math.random()*70,18+Math.random()*24,80+Math.random()*55,0x9b9e99);
 }
+// Airfield wayfinding: bilingual mandatory/information signs, hold-short bars and taxiway centreline lighting.
+const signBlack=new THREE.MeshStandardMaterial({color:0x101719,roughness:.8});
+const signYellow=new THREE.MeshStandardMaterial({color:0xf0c94b,roughness:.8});
+const signGreen=new THREE.MeshStandardMaterial({color:0x16864e,emissive:0x07351e,emissiveIntensity:.3});
+const taxiGreen=new THREE.MeshStandardMaterial({color:0x50c88b,emissive:0x248b58,emissiveIntensity:1.35});
+const taxiBlue=new THREE.MeshStandardMaterial({color:0x5ca7ed,emissive:0x235c9d,emissiveIntensity:1.1});
+function airfieldSign(x,z,text,kind='yellow',yaw=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;airport.add(g);
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.22,2.4,.22),terminalFrame);post.position.y=1.2;g.add(post);
+ const board=new THREE.Mesh(new THREE.BoxGeometry(5.8,1.8,.22),kind==='green'?signGreen:kind==='black'?signBlack:signYellow);board.position.y=2.6;g.add(board);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;
+ const ctx=canvas.getContext('2d');ctx.fillStyle=kind==='green'?'#f4f4e9':kind==='black'?'#f4f4e9':'#111719';
+ ctx.font='bold 76px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,82);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.5),new THREE.MeshBasicMaterial({map:tex,transparent:true}));face.position.set(0,2.6,.13);g.add(face);
+ return g;
+}
+for(let n=0;n<8;n++){
+ const x=280+n*54,z=-2010;
+ airfieldSign(x,z,'T1 · '+String(n+1).padStart(2,'0'),'green',0);
+}
+for(const [x,z,label] of [[-1250,520,'T2'],[-1480,1000,'CARGO'],[1600,-1420,'SOUTH TWR'],[1390,520,'EAST TWR']])airfieldSign(x,z,label,'yellow',0);
+// Stop bars at runway holding points and taxiway edge-light rows.
+for(const [cx,cz,angle] of [[-180,-1510,.0],[430,-650,THREE.MathUtils.degToRad(65.5)],[1120,180,THREE.MathUtils.degToRad(65.5)],[1500,-520,THREE.MathUtils.degToRad(18.9)]]){
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(24,.08,1.1),new THREE.MeshStandardMaterial({color:0xfff4df,emissive:0x55452d,emissiveIntensity:.4}));
+ bar.position.set(cx,.06,cz);bar.rotation.y=angle;airport.add(bar);
+ for(let k=-5;k<=5;k++){
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.75,.55,.75),taxiGreen);lamp.position.set(cx+k*2.1,.22,cz+Math.sin(angle)*k*2.1);airport.add(lamp);
+ }
+}
+for(const [x,z] of [[-1600,360],[-1300,360],[-1000,360],[-700,360],[-400,360],[0,-700],[300,-900],[700,-1100],[1050,-1300],[1350,-1550]]){
+ for(const side of [-1,1]){
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.8,.45,.8),taxiBlue);lamp.position.set(x+side*15,.15,z);airport.add(lamp);
+ }
+}
 // Barcelona metropolitan landscape: a dense, layered city rather than isolated skyline blocks.
 const city=new THREE.Group();scene.add(city);
 const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(7600,6200),new THREE.MeshStandardMaterial({color:0x9b9c89,roughness:1}));
