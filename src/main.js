@@ -53,7 +53,7 @@ document.querySelector('#app').innerHTML = `
  </div>
 </aside>
 </main>
-<footer>Prototipo educativo no certificado. No usar para entrenamiento real, navegación ni decisiones operacionales. Modelo de cabina: FlightGear A320-family, GPL-2.0; conversión 3D de radebit/flight-simulator. Sin afiliación ni respaldo de Airbus.</footer>
+<footer>Prototipo educativo no certificado. No usar para entrenamiento real, navegación ni decisiones operacionales. Cartografía AMB · imagen aérea Esri World Imagery. Modelo de cabina: FlightGear A320-family, GPL-2.0; conversión 3D de radebit/flight-simulator. Sin afiliación ni respaldo de Airbus.</footer>
 `;
 
 const mount = document.getElementById('scene');
