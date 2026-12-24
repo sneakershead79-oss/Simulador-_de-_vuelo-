@@ -183,11 +183,113 @@ for(let i=0;i<26;i++){
  const x=-1300+(i%13)*210,z=1050+Math.floor(i/13)*180;
  building(x,z,100+Math.random()*70,18+Math.random()*24,80+Math.random()*55,0x9b9e99);
 }
-// Distant low hills and coastal skyline
+// Barcelona metropolitan landscape: a dense, layered city rather than isolated skyline blocks.
+const city=new THREE.Group();scene.add(city);
+const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(7600,6200),new THREE.MeshStandardMaterial({color:0x9b9c89,roughness:1}));
+cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-1.45,3900);city.add(cityGround);
+const cityRoadMat=new THREE.MeshStandardMaterial({color:0x343b3e,roughness:.96});
+const avenueMat=new THREE.MeshStandardMaterial({color:0x42484a,roughness:.95});
+const pavementMat=new THREE.MeshStandardMaterial({color:0xb5b3a9,roughness:1});
+const parkMat=new THREE.MeshStandardMaterial({color:0x597c55,roughness:1});
+const blockRoofMat=new THREE.MeshStandardMaterial({color:0x9b8876,roughness:.92});
+const facadeMats=[
+ new THREE.MeshStandardMaterial({color:0xc9b9a2,roughness:.88}),
+ new THREE.MeshStandardMaterial({color:0xb9b5aa,roughness:.9}),
+ new THREE.MeshStandardMaterial({color:0xd0c8b7,roughness:.9}),
+ new THREE.MeshStandardMaterial({color:0xa99f91,roughness:.9}),
+ new THREE.MeshStandardMaterial({color:0xd8d0bf,roughness:.88}),
+ new THREE.MeshStandardMaterial({color:0xb8c1bd,roughness:.85})
+];
+const windowCanvas=document.createElement('canvas');windowCanvas.width=128;windowCanvas.height=256;
+const wctx=windowCanvas.getContext('2d');wctx.fillStyle='#c8bba8';wctx.fillRect(0,0,128,256);
+for(let yy=12;yy<250;yy+=24)for(let xx=9;xx<124;xx+=19){
+ wctx.fillStyle='#526c72';wctx.fillRect(xx,yy,10,14);
+ wctx.fillStyle='rgba(245,231,199,.28)';wctx.fillRect(xx+1,yy+1,3,12);
+}
+const facadeTexture=new THREE.CanvasTexture(windowCanvas);facadeTexture.colorSpace=THREE.SRGBColorSpace;facadeTexture.wrapS=facadeTexture.wrapT=THREE.RepeatWrapping;
+const windowFacade=new THREE.MeshStandardMaterial({map:facadeTexture,roughness:.86});
+const cityBlocks=new THREE.Group();city.add(cityBlocks);
+let seed=314159;
+function cityRand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function cityBox(parent,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+// Urban grid south of the airport, with Barcelona-style chamfered Eixample blocks.
+for(let gx=-3000;gx<=3000;gx+=190){
+ for(let gz=1850;gz<=5550;gz+=175){
+  const r=cityRand();
+  if(r<.13){
+   const park=cityBox(cityBlocks,150,.8,132,gx,-.85,gz,parkMat);
+   for(let t=0;t<10;t++){const tx=gx+(cityRand()-.5)*118,tz=gz+(cityRand()-.5)*100;const trunk=cityBox(cityBlocks,1.8,5,1.8,tx,1.8,tz,new THREE.MeshStandardMaterial({color:0x66513b}));const crown=new THREE.Mesh(new THREE.SphereGeometry(4+cityRand()*2,7,6),new THREE.MeshStandardMaterial({color:0x3f7047,roughness:1}));crown.position.set(tx,6,tz);cityBlocks.add(crown)}
+   continue;
+  }
+  const floors=3+Math.floor(cityRand()*9),height=floors*3.1+2;
+  const w=112+cityRand()*18,d=96+cityRand()*20;
+  const mat=facadeMats[Math.floor(cityRand()*facadeMats.length)];
+  const buildingMesh=cityBox(cityBlocks,w,height,d,gx,height/2-1,gz,mat);
+  buildingMesh.material=windowFacade.clone();buildingMesh.material.color.copy(mat.color);
+  const roof=cityBox(cityBlocks,w+2,1.2,d+2,gx,height-.5,gz,blockRoofMat);
+  // Rooftop service rooms, water tanks and solar panels add a recognisable Mediterranean roofline.
+  for(let k=0;k<2;k++){
+   const rx=gx+(cityRand()-.5)*65,rz=gz+(cityRand()-.5)*55;
+   cityBox(cityBlocks,10+cityRand()*8,2+cityRand()*3,9,rx,height+1.5,rz,blockRoofMat);
+  }
+  if(cityRand()>.55)cityBox(cityBlocks,22,1,18,gx+25,height+1,gz-20,new THREE.MeshStandardMaterial({color:0x344c50,metalness:.2,roughness:.65}));
+ }
+}
+// Streets, sidewalks and broad avenues form a legible urban plan.
+for(let x=-3100;x<=3100;x+=190){
+ cityBox(cityBlocks,12,.18,3800,x,-.92,3700,cityRoadMat);
+ cityBox(cityBlocks,3,.22,3800,x-8,-.78,3700,pavementMat);
+ cityBox(cityBlocks,3,.22,3800,x+8,-.78,3700,pavementMat);
+}
+for(let z=1750;z<=5600;z+=175)cityBox(cityBlocks,6400,.18,10,0,-.92,z,cityRoadMat);
+for(const [x,z,w,d] of [[-900,3450,90,3900],[1050,3650,125,3900],[2300,3800,110,3500]]){
+ cityBox(cityBlocks,w,.24,d,x,-.8,z,avenueMat);
+ for(let side of [-1,1])for(let n=-1700;n<1700;n+=90){
+  const tree=new THREE.Mesh(new THREE.SphereGeometry(5,8,7),new THREE.MeshStandardMaterial({color:0x47754c,roughness:1}));
+  tree.position.set(x+side*(w/2+13),5,z+n);cityBlocks.add(tree);
+ }
+}
+// Barcelona coastline, beaches, marina and port cranes on the eastern edge of the city.
+const beachMat=new THREE.MeshStandardMaterial({color:0xd2c29a,roughness:1});
+cityBox(city,6400,.8,190,0,-.9,5740,beachMat);
+const seaCity=new THREE.Mesh(new THREE.PlaneGeometry(7600,1500),new THREE.MeshStandardMaterial({color:0x367f9c,roughness:.32,metalness:.08}));
+seaCity.rotation.x=-Math.PI/2;seaCity.position.set(0,-1.1,6600);city.add(seaCity);
+const portMat=new THREE.MeshStandardMaterial({color:0x66777a,roughness:.8});
+for(let i=0;i<8;i++){
+ const px=2300+i*125,pz=4850+(i%3)*95;
+ cityBox(city,105,14,55,px,6,pz,portMat);
+ const craneMat=new THREE.MeshStandardMaterial({color:0xc2a36e,metalness:.35,roughness:.6});
+ cityBox(city,4,85,4,px,42,pz,craneMat);cityBox(city,75,3,4,px+32,83,pz,craneMat);cityBox(city,3,40,3,px+65,62,pz,craneMat);
+}
+// Torre Glòries: cylindrical glass tower with a rounded crown.
+const towerMat=new THREE.MeshPhysicalMaterial({color:0x82aeb6,metalness:.42,roughness:.22,clearcoat:.8});
+const torre=new THREE.Mesh(new THREE.CylinderGeometry(48,57,210,32,1),towerMat);torre.position.set(650,104,4330);city.add(torre);
+const torreTip=new THREE.Mesh(new THREE.SphereGeometry(48,24,12,0,Math.PI*2,0,Math.PI/2),towerMat);torreTip.position.set(650,209,4330);city.add(torreTip);
+for(let y=35;y<190;y+=18){const ring=new THREE.Mesh(new THREE.TorusGeometry(50-y*.025,1.2,6,40),new THREE.MeshStandardMaterial({color:0xb4d0d0,metalness:.5,roughness:.3}));ring.rotation.x=Math.PI/2;ring.position.set(650,y,4330);city.add(ring)}
+// Sagrada Família silhouette: central towers, smaller bell towers and detailed spires.
+const stoneMat=new THREE.MeshStandardMaterial({color:0xc7b99b,roughness:.92});
+cityBox(city,112,78,78,250,38,4750,stoneMat);
+for(let i=0;i<8;i++){
+ const angle=i*Math.PI/4,x=250+Math.cos(angle)*50,z=4750+Math.sin(angle)*34;
+ const h=i<4?105:78;
+ const tower=new THREE.Mesh(new THREE.CylinderGeometry(7,11,h,10),stoneMat);tower.position.set(x,75+h/2,z);city.add(tower);
+ const spire=new THREE.Mesh(new THREE.ConeGeometry(10,25,8),stoneMat);spire.position.set(x,75+h+12,z);city.add(spire);
+}
+const centralTower=new THREE.Mesh(new THREE.CylinderGeometry(13,20,145,12),stoneMat);centralTower.position.set(250,110,4750);city.add(centralTower);
+const centralSpire=new THREE.Mesh(new THREE.ConeGeometry(17,35,10),stoneMat);centralSpire.position.set(250,200,4750);city.add(centralSpire);
+// Montjuïc ridge and castle-like silhouette overlooking the harbour.
 const hillMat=new THREE.MeshStandardMaterial({color:0x718a79,roughness:1});
-for(let i=0;i<22;i++){const h=100+Math.random()*190;const hill=new THREE.Mesh(new THREE.ConeGeometry(180+Math.random()*180,h,8),hillMat);hill.position.set(-2500+i*240,h/2-5,-2200-Math.random()*500);scene.add(hill)}
-const cityMat=new THREE.MeshStandardMaterial({color:0xa7b0b0,roughness:.9});
-for(let i=0;i<45;i++){const h=18+Math.random()*70;const b=new THREE.Mesh(new THREE.BoxGeometry(35+Math.random()*40,h,35+Math.random()*40),cityMat);b.position.set(-1600+Math.random()*3200,h/2-1,-1750-Math.random()*450);scene.add(b)}
+for(let i=0;i<22;i++){const h=100+cityRand()*190;const hill=new THREE.Mesh(new THREE.ConeGeometry(180+cityRand()*180,h,8),hillMat);hill.position.set(-3000+i*115,h/2-5,2800-cityRand()*260);city.add(hill)}
+const castle=cityBox(city,190,22,120,-2100,115,2830,new THREE.MeshStandardMaterial({color:0x9d927d,roughness:1}));
+for(const x of [-2180,-2100,-2020])cityBox(city,18,18,18,x,134,2830,stoneMat);
+// Layered distant residential skyline and haze-facing apartment towers.
+for(let i=0;i<180;i++){
+ const x=-3300+cityRand()*6600,z=5350+cityRand()*650,h=35+cityRand()*110;
+ const b=cityBox(city,35+cityRand()*30,h,35+cityRand()*30,x,h/2-1,z,facadeMats[Math.floor(cityRand()*facadeMats.length)]);
+ b.material=windowFacade.clone();
+}
+// Keep a low, distant ridge behind the Barcelona skyline.
+for(let i=0;i<18;i++){const h=140+cityRand()*190;const hill=new THREE.Mesh(new THREE.ConeGeometry(260+cityRand()*180,h,8),hillMat);hill.position.set(-3900+i*450,h/2-8,6250+cityRand()*250);city.add(hill)}
 // Soft volumetric-looking cloud banks
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
 for(let i=0;i<34;i++){const cloud=new THREE.Group();const cx=-1800+Math.random()*3600,cz=-2600+Math.random()*1800,cy=430+Math.random()*260;for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(45+Math.random()*38,12,8),cloudMat);puff.scale.set(1.7,.55,1);puff.position.set((j-2)*52,Math.random()*16,Math.random()*24);cloud.add(puff)}cloud.position.set(cx,cy,cz);scene.add(cloud)}
