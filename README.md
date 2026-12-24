@@ -39,3 +39,8 @@ Es un prototipo educativo no certificado. La geometría del aeropuerto y del avi
 
 ## Despliegue
 Render: comando de compilación `npm install && npm run build`; directorio publicado `dist`.
+
+
+## Créditos del modelo de cabina
+
+La cabina 3D de alta fidelidad se carga desde el modelo convertido a glTF del proyecto [radebit/flight-simulator](https://github.com/radebit/flight-simulator), basado en los activos FlightGear A320-family y distribuidos bajo GPL-2.0. Se conservan la atribución y la referencia a la licencia. El modelo se sirve desde el repositorio de origen; este proyecto no reclama su autoría. Consulte [los avisos de terceros y modificaciones](https://github.com/radebit/flight-simulator/blob/main/THIRD_PARTY_NOTICES.md) y la [licencia GPL-2.0](https://github.com/radebit/flight-simulator/blob/main/public/models/a320/LICENSE.txt).
