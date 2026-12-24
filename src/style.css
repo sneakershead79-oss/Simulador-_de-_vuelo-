@@ -64,3 +64,5 @@ footer{max-width:1440px;margin:0 auto;padding:0 18px 22px;color:#708695;font-siz
  .camera-tip{font-size:8px}
  .scene-tag{left:8px;top:8px;font-size:9px;padding:6px 7px;max-width:42%;line-height:1.35}
 }
+
+.airport-select{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:14px}.airport-select label{font:10px 'DM Mono';letter-spacing:.1em;color:#8fe2cf}.airport-select select{max-width:230px;padding:8px 10px;background:#102331;border-color:#416071;font-size:11px}@media(max-width:600px){header{gap:8px}.airport-select{margin-right:0;gap:4px}.airport-select label{display:none}.airport-select select{max-width:155px;font-size:9px;padding:7px 5px}.status{display:none}}
