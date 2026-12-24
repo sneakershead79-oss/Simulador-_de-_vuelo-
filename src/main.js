@@ -228,11 +228,22 @@ const facadeMats=[
  new THREE.MeshStandardMaterial({color:0xd8d0bf,roughness:.88}),
  new THREE.MeshStandardMaterial({color:0xb8c1bd,roughness:.85})
 ];
-const windowCanvas=document.createElement('canvas');windowCanvas.width=128;windowCanvas.height=256;
-const wctx=windowCanvas.getContext('2d');wctx.fillStyle='#c8bba8';wctx.fillRect(0,0,128,256);
-for(let yy=12;yy<250;yy+=24)for(let xx=9;xx<124;xx+=19){
- wctx.fillStyle='#526c72';wctx.fillRect(xx,yy,10,14);
- wctx.fillStyle='rgba(245,231,199,.28)';wctx.fillRect(xx+1,yy+1,3,12);
+const windowCanvas=document.createElement('canvas');windowCanvas.width=512;windowCanvas.height=512;
+const wctx=windowCanvas.getContext('2d');
+const facadeGradient=wctx.createLinearGradient(0,0,512,512);facadeGradient.addColorStop(0,'#d1c2ad');facadeGradient.addColorStop(.55,'#b9ad9c');facadeGradient.addColorStop(1,'#d7cbb8');
+wctx.fillStyle=facadeGradient;wctx.fillRect(0,0,512,512);
+// Rejilla de ventanas, dinteles y balcones de edificios residenciales mediterráneos.
+for(let yy=8;yy<512;yy+=25){
+ for(let xx=7;xx<512;xx+=25){
+  wctx.fillStyle='rgba(65,57,48,.28)';wctx.fillRect(xx-2,yy-2,17,20);
+  wctx.fillStyle='#526c75';wctx.fillRect(xx,yy,13,16);
+  wctx.fillStyle='rgba(222,231,222,.55)';wctx.fillRect(xx+1,yy+1,3,14);
+  wctx.fillStyle='#9b8e7d';wctx.fillRect(xx-2,yy+17,17,2);
+  if((Math.floor(xx/25)+Math.floor(yy/25))%3===0){
+   wctx.fillStyle='#8c8a7f';wctx.fillRect(xx-3,yy+20,19,2);
+   wctx.fillStyle='rgba(45,55,53,.45)';wctx.fillRect(xx-2,yy+22,17,2);
+  }
+ }
 }
 const facadeTexture=new THREE.CanvasTexture(windowCanvas);facadeTexture.colorSpace=THREE.SRGBColorSpace;facadeTexture.wrapS=facadeTexture.wrapT=THREE.RepeatWrapping;
 const windowFacade=new THREE.MeshStandardMaterial({map:facadeTexture,roughness:.86});
@@ -326,21 +337,22 @@ for(let i=0;i<180;i++){
 }
 // Keep a low, distant ridge behind the Barcelona skyline.
 for(let i=0;i<18;i++){const h=140+cityRand()*190;const hill=new THREE.Mesh(new THREE.ConeGeometry(260+cityRand()*180,h,8),hillMat);hill.position.set(-3900+i*450,h/2-8,6250+cityRand()*250);city.add(hill)}
-// CARTOGRAFÍA OFICIAL: mosaico XYZ del Mapa Topográfico Municipal 1:1.000.
-// Coordenadas Web Mercator centradas en el aeropuerto de Barcelona-El Prat.
-// La base conceptual anterior se oculta para no mezclar geometría inventada con cartografía real.
+// CARTOGRAFÍA OFICIAL AMB: Mapa Topográfico Metropolitano 1:1.000.
+// Servicio ArcGIS cacheado EPSG:3857; cubre Barcelona, El Prat y el entorno metropolitano.
 ground.visible=false;
 sea.visible=false;
-city.visible=false;
-airport.visible=false;
+cityGround.visible=false;
+city.visible=true;
+airport.visible=true;
 const officialMapGroup=new THREE.Group();
 scene.add(officialMapGroup);
-const mapZoom=14;
+const mapZoom=16;
 const mapTileSize=40075016.68557849/Math.pow(2,mapZoom)*Math.cos(41.2971*Math.PI/180);
 const airportTileX=(2.0785+180)/360*Math.pow(2,mapZoom);
 const airportLatRad=41.2971*Math.PI/180;
 const airportTileY=(1-Math.asinh(Math.tan(airportLatRad))/Math.PI)/2*Math.pow(2,mapZoom);
-const mapMinX=8281,mapMaxX=8293,mapMinY=6115,mapMaxY=6128;
+const mapMinX=Math.floor(airportTileX)-6,mapMaxX=mapMinX+12;
+const mapMinY=Math.floor(airportTileY)-7,mapMaxY=mapMinY+6;
 const mapCanvas=document.createElement('canvas');
 mapCanvas.width=(mapMaxX-mapMinX+1)*256;
 mapCanvas.height=(mapMaxY-mapMinY+1)*256;
@@ -364,16 +376,16 @@ function loadOfficialMapTiles(){
    mapCtx.drawImage(tileImage,(tx-mapMinX)*256,(ty-mapMinY)*256,256,256);
    mapTilesLoaded++;mapTexture.needsUpdate=true;
    const status=$('status');
-   if(status&&mapTilesLoaded===mapTileCount)status.textContent='● CARTOGRAFÍA OFICIAL CARGADA · BCN';
+   if(status&&mapTilesLoaded===mapTileCount)status.textContent='● CARTOGRAFÍA AMB 1:1.000 CARGADA';
   };
   tileImage.onerror=()=>{
    mapTilesFailed++;
    if(mapTilesLoaded+mapTilesFailed===mapTileCount){
     const status=$('status');
-    if(status)status.textContent='● CARTOGRAFÍA PARCIAL · REVISAR CONEXIÓN';
+    if(status)status.textContent='● CARTOGRAFÍA METROPOLITANA PARCIAL';
    }
   };
-  tileImage.src='https://cdn-geo.bcn.cat/XYZ/MTM/'+mapZoom+'/'+tx+'/'+ty+'.png';
+  tileImage.src='https://ide.amb.cat/geoserveis/rest/services/topografia_1000_3857/MapServer/tile/'+mapZoom+'/'+ty+'/'+tx;
  }
 }
 loadOfficialMapTiles();
