@@ -119,10 +119,38 @@ function makeRunway(x,z,length,width,yaw,labelA,labelB){
  }
  return g;
 }
-// LEBL layout: two parallel 06/24 runways and the transverse 02/20 runway.
-makeRunway(0,0,2100,60,0,'06L','24R');
-makeRunway(-190,0,1740,60,0,'06R','24L');
-makeRunway(-65,30,1500,48,Math.PI/3,'02','20');
+// LEBL: pistas colocadas con coordenadas WGS84 y dimensiones publicadas por ENAIRE AIP AD 2-LEBL.
+// Sistema local ENU: X=Este, Z=Norte. Referencia del escenario: ARP 41°17'49"N 002°04'42"E.
+const airportReference={lat:41+17/60+49/3600,lon:2+4/60+42/3600};
+function geoToLocal(lat,lon){
+ const lat0=airportReference.lat*Math.PI/180;
+ return {
+  x:(lon-airportReference.lon)*111319.490793*Math.cos(lat0),
+  z:(lat-airportReference.lat)*111319.490793
+ };
+}
+function runwayFromCoordinates(labelA,labelB,a,b,length,width){
+ const A=geoToLocal(a.lat,a.lon),B=geoToLocal(b.lat,b.lon);
+ const dx=B.x-A.x,dz=B.z-A.z;
+ const measured=Math.hypot(dx,dz);
+ const centerX=(A.x+B.x)/2,centerZ=(A.z+B.z)/2;
+ const yaw=Math.atan2(dx,dz);
+ const runway=makeRunway(centerX,centerZ,length,width,yaw,labelA,labelB);
+ runway.userData={source:'ENAIRE AIP AD 2-LEBL',publishedLengthM:length,coordinateDistanceM:Math.round(measured),widthM:width,thresholdA:A,thresholdB:B};
+ return runway;
+}
+// 06L/24R: 3.352 m. El umbral 06L está desplazado 430 m; se usa el extremo físico publicado.
+runwayFromCoordinates('06L','24R',
+ {lat:41+17/60+35.680/3600,lon:2+4/60+2.190/3600},
+ {lat:41+18/60+20.614/3600,lon:2+6/60+13.432/3600},3352,60);
+// 06R/24L: 2.660 m.
+runwayFromCoordinates('06R','24L',
+ {lat:41+16/60+56.324/3600,lon:2+4/60+27.663/3600},
+ {lat:41+17/60+31.999/3600,lon:2+6/60+11.811/3600},2660,60);
+// 02/20: 2.528 m. El extremo 20 se mantiene como pista física, aunque no esté disponible para aterrizajes.
+runwayFromCoordinates('02','20',
+ {lat:41+17/60+15.93/3600,lon:2+5/60+5.38/3600},
+ {lat:41+18/60+33.46/3600,lon:2+5/60+40.75/3600},2528,45);
 function taxiway(x,z,w,l,yaw=0){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;airport.add(g);
  const t=new THREE.Mesh(new THREE.BoxGeometry(w,.35,l),new THREE.MeshStandardMaterial({color:0x555d5d,roughness:1}));t.position.y=-.45;g.add(t);
@@ -326,7 +354,7 @@ mapTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const officialMapMaterial=new THREE.MeshBasicMaterial({map:mapTexture,side:THREE.DoubleSide});
 const officialMapMesh=new THREE.Mesh(new THREE.PlaneGeometry((mapMaxX-mapMinX+1)*mapTileSize,(mapMaxY-mapMinY+1)*mapTileSize),officialMapMaterial);
 officialMapMesh.rotation.x=-Math.PI/2;
-officialMapMesh.position.set(((mapMinX+mapMaxX+1)/2-airportTileX)*mapTileSize,-1.45,((mapMinY+mapMaxY+1)/2-airportTileY)*mapTileSize);
+officialMapMesh.position.set(((mapMinX+mapMaxX+1)/2-airportTileX)*mapTileSize,-1.45,(airportTileY-(mapMinY+mapMaxY+1)/2)*mapTileSize);
 officialMapGroup.add(officialMapMesh);
 function loadOfficialMapTiles(){
  for(let tx=mapMinX;tx<=mapMaxX;tx++)for(let ty=mapMinY;ty<=mapMaxY;ty++){
