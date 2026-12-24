@@ -734,6 +734,8 @@ function setAirport(code){
  $('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;
  $('brake').textContent='ACTIVADO';$('gear').textContent='ABAJO';
  updateUI();
+ // Al elegir un aeropuerto, mostrar inmediatamente el exterior para que el usuario vea el escenario.
+ if(typeof selectCamera==='function')selectCamera(6);
 }
 $('airportSelect').addEventListener('change',e=>setAirport(e.target.value));
 
