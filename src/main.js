@@ -496,9 +496,8 @@ function loadOfficialMapTiles(){
 }
 loadOfficialMapTiles();
 
-// ORTOFOTO OFICIAL: ICGC Base Map WMS "orto".
-// En Cataluña usa Ortofoto Territorial ICGC; en el resto de España, PNOA/IGN.
-// Se solicita en la misma cuadrícula Web Mercator de la cartografía AMB.
+// ORTOFOTO OFICIAL ICGC: prioriza el mosaico local RGB (mayor resolución)
+// y usa la ortofoto territorial vigente como respaldo.
 const airportPhotoCanvas=document.createElement('canvas');
 airportPhotoCanvas.width=mapCanvas.width;airportPhotoCanvas.height=mapCanvas.height;
 const airportPhotoCtx=airportPhotoCanvas.getContext('2d');
@@ -517,35 +516,40 @@ officialMapGroup.add(airportPhotoMesh);
 let photoLoaded=0,photoFailed=0;
 const webMercatorWorld=20037508.342789244;
 const webMercatorTile=40075016.68557849/Math.pow(2,mapZoom);
-for(let tx=mapMinX;tx<=mapMaxX;tx++)for(let ty=mapMinY;ty<=mapMaxY;ty++){
- const left=tx*webMercatorTile-webMercatorWorld;
- const right=left+webMercatorTile;
- const top=webMercatorWorld-ty*webMercatorTile;
- const bottom=top-webMercatorTile;
- const bbox=[left,bottom,right,top].join(',');
+function requestOrthoTile(tx,ty,layer,endpoint,onError){
+ const left=tx*webMercatorTile-webMercatorWorld,right=left+webMercatorTile;
+ const top=webMercatorWorld-ty*webMercatorTile,bottom=top-webMercatorTile;
  const params=new URLSearchParams({
-  SERVICE:'WMS',VERSION:'1.1.1',REQUEST:'GetMap',LAYERS:'orto',STYLES:'',
-  SRS:'EPSG:3857',BBOX:bbox,WIDTH:'256',HEIGHT:'256',FORMAT:'image/jpeg',
-  TRANSPARENT:'FALSE'
+  SERVICE:'WMS',VERSION:'1.1.1',REQUEST:'GetMap',LAYERS:layer,STYLES:'',
+  SRS:'EPSG:3857',BBOX:[left,bottom,right,top].join(','),
+  WIDTH:'256',HEIGHT:'256',FORMAT:'image/jpeg',TRANSPARENT:'FALSE'
  });
- const photoTile=new Image();
- photoTile.crossOrigin='anonymous';
- photoTile.onload=()=>{
-  airportPhotoCtx.drawImage(photoTile,(tx-mapMinX)*256,(ty-mapMinY)*256,256,256);
+ const img=new Image();img.crossOrigin='anonymous';
+ img.onload=()=>{
+  airportPhotoCtx.drawImage(img,(tx-mapMinX)*256,(ty-mapMinY)*256,256,256);
   photoLoaded++;airportPhotoTexture.needsUpdate=true;
   const st=$('status');
-  if(st&&photoLoaded===mapTileCount)st.textContent='● ORTOFOTO OFICIAL ICGC / IGN · LEBL';
+  if(st&&photoLoaded===mapTileCount)st.textContent='● ORTOFOTO OFICIAL ICGC · LEBL';
  };
- photoTile.onerror=()=>{
-  photoFailed++;
-  const st=$('status');
-  if(st&&photoLoaded+photoFailed===mapTileCount&&photoLoaded===0)st.textContent='● ORTOFOTO NO DISPONIBLE · CARTOGRAFÍA AMB';
-  if(photoLoaded+photoFailed===mapTileCount&&photoLoaded===0)airportPhotoMesh.visible=false;
+ img.onerror=onError;
+ img.src=endpoint+'?'+params.toString();
+}
+for(let tx=mapMinX;tx<=mapMaxX;tx++)for(let ty=mapMinY;ty<=mapMaxY;ty++){
+ let fallbackStarted=false;
+ const fallback=()=>{
+  if(fallbackStarted)return;fallbackStarted=true;
+  requestOrthoTile(tx,ty,'ortofoto_color_vigent','https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms',()=>{
+   photoFailed++;
+   if(photoLoaded+photoFailed===mapTileCount&&photoLoaded===0){
+    airportPhotoMesh.visible=false;
+    const st=$('status');if(st)st.textContent='● ORTOFOTO NO DISPONIBLE · CARTOGRAFÍA AMB';
+   }
+  });
  };
- photoTile.src='https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wms?'+params.toString();
+ requestOrthoTile(tx,ty,'orto-local-rgb-vigents','https://geoserveis.icgc.cat/servei/catalunya/orto-local/wms',fallback);
 }
 
-// Attribution: ICGC (CC BY 4.0) and source imagery providers as specified by ICGC.
+// Fuentes: ICGC WMS Ortofoto local y Ortofoto Territorial. Respetar atribución y condiciones del servicio.
 // Soft volumetric-looking cloud banks
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
 for(let i=0;i<34;i++){const cloud=new THREE.Group();const cx=-1800+Math.random()*3600,cz=-2600+Math.random()*1800,cy=430+Math.random()*260;for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(45+Math.random()*38,12,8),cloudMat);puff.scale.set(1.7,.55,1);puff.position.set((j-2)*52,Math.random()*16,Math.random()*24);cloud.add(puff)}cloud.position.set(cx,cy,cz);scene.add(cloud)}
