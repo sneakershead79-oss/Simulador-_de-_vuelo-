@@ -9,7 +9,7 @@ document.querySelector('#app').innerHTML = `
  <div class="panel" style="margin-top:14px"><div class="panel-title"><span>CABINA DE VUELO · INSTRUMENTOS PRINCIPALES</span><span>DATOS DEL SIMULADOR</span></div>
   <div class="instruments">
    <div class="instrument"><h3>VELOCIDAD INDICADA</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">NUDOS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">OBJETIVO / VLS / VAPP · INDICACIÓN DE PRÁCTICA</div></div>
-   <div class="instrument"><h3>ALTITUD</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · AJUSTE QNH DE DEMOSTRACIÓN</div></div>
+   <div class="instrument"><h3>ALTITUD</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · AJUSTE QNH DE PRÁCTICASTRACIÓN</div></div>
    <div class="instrument"><h3>VELOCIDAD VERTICAL</h3><div class="readout"><span class="big" id="vs">0</span><span class="unit">PIES/MIN</span></div><div class="unit" style="margin-top:12px">ACTITUD DE CABECEO / TRAYECTORIA</div></div>
    <div class="instrument"><h3>RUMBO</h3><div class="readout"><span class="big" id="hdg">240</span><span class="unit">°</span></div><div class="unit" style="margin-top:12px">RUMBO MAGNÉTICO · DERROTA</div></div>
   </div>
@@ -27,9 +27,9 @@ document.querySelector('#app').innerHTML = `
   <div class="actions"><button class="primary" id="start">INICIAR VUELO</button><button id="pause">PAUSAR</button><button id="reset" class="danger">REINICIAR ESCENARIO</button><button id="camera">CAMBIAR CÁMARA</button></div>
   <div class="keyboard-help"><strong>ATAJOS DE TECLADO</strong><span>W / S · Cabeceo</span><span>A / D · Alabeo</span><span>Q / E · Guiñada</span><span>↑ / ↓ · Aumentar o reducir empuje</span><span>ESPACIO · Pausar / reanudar</span></div>
  </div></div>
- <div class="panel"><div class="panel-title"><span>SECUENCIA PREVIA AL VUELO</span><span>DEMOSTRACIÓN</span></div><div class="checklist" id="checks">
+ <div class="panel"><div class="panel-title"><span>SECUENCIA PREVIA AL VUELO</span><span>PRÁCTICASTRACIÓN</span></div><div class="checklist" id="checks">
   <div class="check"><i class="lamp ok"></i> Aeronave en estado inicial (apagada)</div><div class="check"><i class="lamp"></i> Energía externa / baterías</div><div class="check"><i class="lamp"></i> Bombas de combustible / APU</div><div class="check"><i class="lamp"></i> Secuencia de arranque de motores</div><div class="check"><i class="lamp"></i> Comprobación de controles de vuelo</div><div class="check"><i class="lamp"></i> Autorización de rodaje / configuración de despegue</div>
- </div><div class="note">Procedimientos simplificados para demostración. No representa una checklist oficial Airbus ni datos operacionales reales.</div></div>
+ </div><div class="note">Procedimientos simplificados de demostración. No es una lista oficial de Airbus ni contiene datos operacionales reales.</div></div>
 
  <div class="panel"><div class="panel-title"><span>MCDU · PLAN DE VUELO</span><span>MODO PRÁCTICA</span></div>
   <div class="controls">
