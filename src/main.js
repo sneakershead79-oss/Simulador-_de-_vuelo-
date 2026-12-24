@@ -298,6 +298,58 @@ for(let i=0;i<180;i++){
 }
 // Keep a low, distant ridge behind the Barcelona skyline.
 for(let i=0;i<18;i++){const h=140+cityRand()*190;const hill=new THREE.Mesh(new THREE.ConeGeometry(260+cityRand()*180,h,8),hillMat);hill.position.set(-3900+i*450,h/2-8,6250+cityRand()*250);city.add(hill)}
+// CARTOGRAFÍA OFICIAL: mosaico XYZ del Mapa Topográfico Municipal 1:1.000.
+// Coordenadas Web Mercator centradas en el aeropuerto de Barcelona-El Prat.
+// La base conceptual anterior se oculta para no mezclar geometría inventada con cartografía real.
+ground.visible=false;
+sea.visible=false;
+city.visible=false;
+airport.visible=false;
+const officialMapGroup=new THREE.Group();
+scene.add(officialMapGroup);
+const mapZoom=14;
+const mapTileSize=40075016.68557849/Math.pow(2,mapZoom)*Math.cos(41.2971*Math.PI/180);
+const airportTileX=(2.0785+180)/360*Math.pow(2,mapZoom);
+const airportLatRad=41.2971*Math.PI/180;
+const airportTileY=(1-Math.asinh(Math.tan(airportLatRad))/Math.PI)/2*Math.pow(2,mapZoom);
+const mapMinX=8281,mapMaxX=8293,mapMinY=6115,mapMaxY=6128;
+const mapCanvas=document.createElement('canvas');
+mapCanvas.width=(mapMaxX-mapMinX+1)*256;
+mapCanvas.height=(mapMaxY-mapMinY+1)*256;
+const mapCtx=mapCanvas.getContext('2d');
+mapCtx.fillStyle='#d9ddd5';mapCtx.fillRect(0,0,mapCanvas.width,mapCanvas.height);
+let mapTilesLoaded=0,mapTilesFailed=0;
+const mapTileCount=(mapMaxX-mapMinX+1)*(mapMaxY-mapMinY+1);
+const mapTexture=new THREE.CanvasTexture(mapCanvas);
+mapTexture.colorSpace=THREE.SRGBColorSpace;
+mapTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const officialMapMaterial=new THREE.MeshBasicMaterial({map:mapTexture,side:THREE.DoubleSide});
+const officialMapMesh=new THREE.Mesh(new THREE.PlaneGeometry((mapMaxX-mapMinX+1)*mapTileSize,(mapMaxY-mapMinY+1)*mapTileSize),officialMapMaterial);
+officialMapMesh.rotation.x=-Math.PI/2;
+officialMapMesh.position.set(((mapMinX+mapMaxX+1)/2-airportTileX)*mapTileSize,-1.45,((mapMinY+mapMaxY+1)/2-airportTileY)*mapTileSize);
+officialMapGroup.add(officialMapMesh);
+function loadOfficialMapTiles(){
+ for(let tx=mapMinX;tx<=mapMaxX;tx++)for(let ty=mapMinY;ty<=mapMaxY;ty++){
+  const tileImage=new Image();
+  tileImage.crossOrigin='anonymous';
+  tileImage.onload=()=>{
+   mapCtx.drawImage(tileImage,(tx-mapMinX)*256,(ty-mapMinY)*256,256,256);
+   mapTilesLoaded++;mapTexture.needsUpdate=true;
+   const status=$('status');
+   if(status&&mapTilesLoaded===mapTileCount)status.textContent='● CARTOGRAFÍA OFICIAL CARGADA · BCN';
+  };
+  tileImage.onerror=()=>{
+   mapTilesFailed++;
+   if(mapTilesLoaded+mapTilesFailed===mapTileCount){
+    const status=$('status');
+    if(status)status.textContent='● CARTOGRAFÍA PARCIAL · REVISAR CONEXIÓN';
+   }
+  };
+  tileImage.src='https://cdn-geo.bcn.cat/XYZ/MTM/'+mapZoom+'/'+tx+'/'+ty+'.png';
+ }
+}
+loadOfficialMapTiles();
+
 // Soft volumetric-looking cloud banks
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
 for(let i=0;i<34;i++){const cloud=new THREE.Group();const cx=-1800+Math.random()*3600,cz=-2600+Math.random()*1800,cy=430+Math.random()*260;for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(45+Math.random()*38,12,8),cloudMat);puff.scale.set(1.7,.55,1);puff.position.set((j-2)*52,Math.random()*16,Math.random()*24);cloud.add(puff)}cloud.position.set(cx,cy,cz);scene.add(cloud)}
