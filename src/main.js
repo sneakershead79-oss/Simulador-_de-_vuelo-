@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './style.css';
 
 document.querySelector('#app').innerHTML = `
-<header><div><div class="brand">BCN<span>FLIGHT</span> LAB</div><div class="sub">A320 · SIMULADOR EDUCATIVO</div></div><div class="status" id="status">● ESTACIONADO · LEBL</div></header>
+<header><div><div class="brand">BCN<span>FLIGHT</span> LAB</div><div class="sub">A320 · SIMULADOR EDUCATIVO</div></div><div class="airport-select"><label for="airportSelect">AEROPUERTO</label><select id="airportSelect" aria-label="Seleccionar aeropuerto"><option value="lebl">Barcelona-El Prat · LEBL</option><option value="northbay">Northbay International · ficticio</option></select></div><div class="status" id="status">● ESTACIONADO · LEBL</div></header>
 <main>
 <section>
  <div class="panel"><div class="panel-title"><span>VISTA 3D · CABINA AIRBUS A320</span><span>LEBL · BARCELONA-EL PRAT</span></div><div id="scene"><div class="scene-tag" id="viewtag">PUESTO DE PILOTAJE · CAPITÁN</div><div class="camera-picker"><label for="cameraSelect">CÁMARA</label><select id="cameraSelect" aria-label="Seleccionar cámara"><optgroup label="CABINA"><option value="0">Comandante</option><option value="1">Panel principal</option><option value="2">Overhead</option><option value="3">Pedestal</option><option value="4">MCDU</option><option value="5">Copiloto</option></optgroup><optgroup label="EXTERIOR · VIDEOJUEGO"><option value="6">Seguimiento trasero</option><option value="7">Órbita libre 360°</option><option value="8">Frontal del avión</option><option value="9">Vista lateral</option><option value="10">Vista superior</option><option value="11">Cinemática diagonal</option></optgroup></select><div class="camera-tip" id="cameraTip">Selecciona una perspectiva</div></div><div class="scene-loading" id="modelstatus">PREPARANDO CABINA 3D A320…</div></div></div>
@@ -654,6 +654,89 @@ for(let tx=mapMinX;tx<=mapMaxX;tx++)for(let ty=mapMinY;ty<=mapMaxY;ty++){
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
 for(let i=0;i<34;i++){const cloud=new THREE.Group();const cx=-1800+Math.random()*3600,cz=-2600+Math.random()*1800,cy=430+Math.random()*260;for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(45+Math.random()*38,12,8),cloudMat);puff.scale.set(1.7,.55,1);puff.position.set((j-2)*52,Math.random()*16,Math.random()*24);cloud.add(puff)}cloud.position.set(cx,cy,cz);scene.add(cloud)}
 
+
+// Northbay International: escenario ficticio alternativo integrado en el mismo simulador.
+const northbayAirport = new THREE.Group();
+northbayAirport.name = 'Northbay International';
+scene.add(northbayAirport);
+northbayAirport.visible = false;
+function nbBox(parent,w,h,d,x,y,z,material){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function buildNorthbayAirport(){
+ const asphalt=new THREE.MeshStandardMaterial({color:0x343b3e,roughness:.96});
+ const concrete=new THREE.MeshStandardMaterial({color:0x858b8a,roughness:1});
+ const glass=new THREE.MeshStandardMaterial({color:0x39788a,metalness:.25,roughness:.22,emissive:0x102b35});
+ const terminalMat=new THREE.MeshStandardMaterial({color:0xc4cbca,roughness:.72});
+ const yellow=new THREE.MeshBasicMaterial({color:0xf2c84b});
+ const whiteMark=new THREE.MeshBasicMaterial({color:0xf4f3e9});
+ const runway=nbBox(northbayAirport,45,.55,2650,0,-.2,0,asphalt);
+ nbBox(northbayAirport,59,.35,2674,0,-.52,0,concrete);
+ for(let z=-1290;z<=1290;z+=30) nbBox(northbayAirport,1,.04,17,0,.1,z,whiteMark);
+ for(const side of [-1,1]){
+  nbBox(northbayAirport,1.2,.04,2580,side*20,.1,0,whiteMark);
+  for(let i=0;i<8;i++)nbBox(northbayAirport,1.5,.04,20,-18+i*5.1,.11,side*1275,whiteMark);
+ }
+ // Parallel taxiway and three runway connectors.
+ nbBox(northbayAirport,22,.35,2570,88,-.43,0,asphalt);
+ for(let z=-1240;z<=1240;z+=32)nbBox(northbayAirport,.45,.04,18,88,.0,z,yellow);
+ for(const z of [-850,0,850]){
+  const connector=nbBox(northbayAirport,19,.34,155,48,-.43,z,asphalt);
+  connector.rotation.y=Math.PI/2;
+  nbBox(northbayAirport,1,.04,125,48,.0,z,yellow);
+ }
+ // Apron, six stands and terminal concourse.
+ nbBox(northbayAirport,440,.42,520,340,-.55,-900,concrete);
+ for(let i=0;i<6;i++){
+  const z=-1110+i*84;
+  nbBox(northbayAirport,3,.04,48,230,.0,z,yellow);
+  nbBox(northbayAirport,72,.04,2,270,.02,z+25,whiteMark);
+  // Jet bridge and gate head.
+  nbBox(northbayAirport,58,5,7,305,7,z,terminalMat);
+  nbBox(northbayAirport,12,8,12,276,12,z,glass);
+ }
+ nbBox(northbayAirport,390,30,78,455,15,-900,terminalMat);
+ nbBox(northbayAirport,394,13,5,455,19,-859,glass);
+ nbBox(northbayAirport,394,13,5,455,19,-941,glass);
+ nbBox(northbayAirport,400,2,84,455,31,-900,new THREE.MeshStandardMaterial({color:0x59666a}));
+ // Control tower and hangars.
+ nbBox(northbayAirport,18,55,18,690,27,-720,terminalMat);
+ nbBox(northbayAirport,30,8,30,690,59,-720,glass);
+ nbBox(northbayAirport,120,18,90,620,9,-1190,terminalMat);
+ nbBox(northbayAirport,100,16,75,780,8,-1220,terminalMat);
+ // Edge lighting along runway and apron floodlights.
+ const edgeLight=new THREE.MeshStandardMaterial({color:0xbfe9ff,emissive:0x72cfff,emissiveIntensity:1.6});
+ for(let z=-1260;z<=1260;z+=90)for(const x of [-25,25])nbBox(northbayAirport,1,.65,1,x,.15,z,edgeLight);
+ for(let i=0;i<4;i++){
+  const z=-1080+i*120;
+  nbBox(northbayAirport,2,28,2,190,14,z,new THREE.MeshStandardMaterial({color:0x667277}));
+  const lamp=nbBox(northbayAirport,13,1,5,190,29,z,edgeLight);
+  const light=new THREE.PointLight(0xffe6b5,35,180);light.position.set(190,29,z);northbayAirport.add(light);
+ }
+ // Service road on the terminal side.
+ nbBox(northbayAirport,18,.18,780,690,-.8,-900,new THREE.MeshStandardMaterial({color:0x252b30}));
+}
+buildNorthbayAirport();
+let activeAirport='lebl';
+function setAirport(code){
+ activeAirport=code==='northbay'?'northbay':'lebl';
+ airport.visible=activeAirport==='lebl';
+ northbayAirport.visible=activeAirport==='northbay';
+ $('airportSelect').value=activeAirport;
+ $('status').textContent=activeAirport==='lebl'?'● ESTACIONADO · LEBL':'● ESTACIONADO · NORTHBAY';
+ if(activeAirport==='northbay'){
+  plane.position.set(0,8,1120);plane.rotation.set(0,0,0);heading=360;
+ }else{
+  plane.position.set(360,8,120);plane.rotation.set(0,-Math.PI/2,0);heading=240;
+ }
+ speed=0;altitude=0;vertical=0;active=false;paused=false;brake=true;gearDown=true;phase='ESTACIONADO';
+ $('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;
+ $('brake').textContent='ACTIVADO';$('gear').textContent='ABAJO';
+ updateUI();
+}
+$('airportSelect').addEventListener('change',e=>setAirport(e.target.value));
+
 // Stylized A320 airframe
 const plane=new THREE.Group(); scene.add(plane);
 const white=new THREE.MeshStandardMaterial({color:0xe9edf0,metalness:.25,roughness:.38});
@@ -1025,7 +1108,7 @@ $('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'ABAJO'
 $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'ACTIVADO':'LIBERADO'};
 $('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;if(motionEnabled&&Number($('throttle').value)<5){$('throttle').value=62;$('throttle').dispatchEvent(new Event('input'))}$('brake').textContent='LIBERADO';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
-$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(360,8,120);plane.rotation.set(0,-Math.PI/2,0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
+$('reset').onclick=()=>{setAirport(activeAirport);};
 const cameraLabels=['CABINA · COMANDANTE','PANEL PRINCIPAL · PFD / ND','OVERHEAD · SISTEMAS','PEDESTAL · PALANCAS','MCDU · PLAN DE VUELO','CABINA · COPILOTO','AEROPUERTO · VISTA GENERAL','EXTERIOR · SEGUIMIENTO'];
 const cameraNames=['CABINA · COMANDANTE','PANEL PRINCIPAL · PFD / ND','OVERHEAD · SISTEMAS','PEDESTAL · PALANCAS','MCDU · PLAN DE VUELO','CABINA · COPILOTO','EXTERIOR · SEGUIMIENTO TRASERO','EXTERIOR · ÓRBITA LIBRE 360°','EXTERIOR · FRONTAL','EXTERIOR · LATERAL','EXTERIOR · SUPERIOR','EXTERIOR · CINEMÁTICA'];
 const cameraTips=['Puesto del comandante','Instrumentos principales','Panel superior de sistemas','Palancas y consola central','Unidad MCDU','Puesto del copiloto','Cámara detrás del avión: mantiene el avión completo en pantalla','Arrastra para girar 360° · Pellizca o usa la rueda para zoom','Frente del avión mirando hacia la cabina','Perfil lateral del avión','Vista desde arriba','Ángulo diagonal cinematográfico'];
