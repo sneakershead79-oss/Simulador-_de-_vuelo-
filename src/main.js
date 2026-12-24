@@ -204,7 +204,8 @@ const htail=new THREE.Mesh(new THREE.BoxGeometry(30,1,7),white);htail.position.s
 const fin=new THREE.Mesh(new THREE.BoxGeometry(1.3,13,9),white);fin.position.set(0,8,22);plane.add(fin);
 for(const x of [-19,19]){const eng=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,11,16),dark);eng.rotation.x=Math.PI/2;eng.position.set(x,-3,1);plane.add(eng)}
 plane.position.set(0,8,-850); plane.rotation.y=-THREE.MathUtils.degToRad(240);
-let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='ESTACIONADO', elapsed=0;\nlet motionEnabled=false, motionBaseline=null, latestOrientation=null, motionPermission=false;
+let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='ESTACIONADO', elapsed=0;
+let motionEnabled=false, motionBaseline=null, latestOrientation=null, motionPermission=false;
 const exteriorParts=[fus,nose,tail,wing,htail,fin,...plane.children.filter(o=>![fus,nose,tail,wing,htail,fin].includes(o))];
 const cockpit=new THREE.Group();plane.add(cockpit);
 const cockpitDark=new THREE.MeshStandardMaterial({color:0x111a21,roughness:.72});
@@ -347,7 +348,8 @@ $('motioncalibrate').addEventListener('click',()=>{
  if(latestOrientation){motionBaseline={...latestOrientation};$('pitch').value=0;$('bank').value=0;$('pitch').dispatchEvent(new Event('input'));$('bank').dispatchEvent(new Event('input'));$('motionstatus').textContent='Móvil centrado. Ya puedes pilotar.'}
  else $('motionstatus').textContent='Activa el control y mueve el móvil para calibrarlo';
 });
-\nconst keyState={};window.addEventListener('keydown',e=>{keyState[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false});
+
+const keyState={};window.addEventListener('keydown',e=>{keyState[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false});
 function keyboardControls(){const pairs=[['w','pitch',1],['s','pitch',-1],['a','bank',-1],['d','bank',1],['q','rudder',-1],['e','rudder',1]];for(const [k,id,dir] of pairs){if(keyState[k])$(id).value=THREE.MathUtils.clamp(Number($(id).value)+dir*(id==='pitch'?.45:.8),Number($(id).min),Number($(id).max));}if(keyState['arrowup'])$('throttle').value=Math.min(100,Number($('throttle').value)+.5);if(keyState['arrowdown'])$('throttle').value=Math.max(0,Number($('throttle').value)-.5);if(keyState[' ']){keyState[' ']=false;$('pause').click()}['throttle','pitch','bank','rudder'].forEach(id=>$(id).dispatchEvent(new Event('input')))}
 
 $('flightlevel').addEventListener('input',()=>{$('flval').textContent='FL'+String($('flightlevel').value).padStart(3,'0')});
