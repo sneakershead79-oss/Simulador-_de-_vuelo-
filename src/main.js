@@ -196,13 +196,13 @@ function building(x,z,w,h,d,color=0xb9c2c2){
  for(let xx=-w/2+12;xx<w/2-8;xx+=18){const win=new THREE.Mesh(new THREE.BoxGeometry(11,Math.max(3,h*.38),.35),new THREE.MeshStandardMaterial({color:0x356b7b,metalness:.25,roughness:.24,emissive:0x10232b}));win.position.set(xx,h*.53,d/2+.22);b.add(win)}
  return b;
 }
-building(470,-180,440,35,110,0xb6c1c3);
-building(540,40,260,22,70,0x9faeb0);
-building(360,420,180,18,90,0xaab4b4);
-building(-570,150,230,24,90,0x9da8a9);
-building(-480,-420,190,20,80,0xaab3b1);
+building(470,-1830,440,35,110,0xb6c1c3);
+building(540,-1610,260,22,70,0x9faeb0);
+building(360,-1230,180,18,90,0xaab4b4);
+building(-570,-1500,230,24,90,0x9da8a9);
+building(-480,-2070,190,20,80,0xaab3b1);
 // Apron, stands, gate markings and jet bridges
-const apron=new THREE.Mesh(new THREE.BoxGeometry(650,.45,560),new THREE.MeshStandardMaterial({color:0x777e7e,roughness:1}));apron.position.set(470,-.55,120);airport.add(apron);
+const apron=new THREE.Mesh(new THREE.BoxGeometry(650,.45,560),new THREE.MeshStandardMaterial({color:0x777e7e,roughness:1}));apron.position.set(470,-.55,-1530);airport.add(apron);
 for(let i=0;i<9;i++){
  const z=-110+i*58;
  flatMark(airport,2,38,190,z,yellowMat,.0);
@@ -216,14 +216,14 @@ const terminalGlass=new THREE.MeshPhysicalMaterial({color:0x8db8c1,metalness:.28
 const terminalFrame=new THREE.MeshStandardMaterial({color:0x657579,metalness:.48,roughness:.42});
 const terminalRoof=new THREE.MeshStandardMaterial({color:0xc5c9c4,metalness:.22,roughness:.62});
 const terminalInterior=new THREE.MeshStandardMaterial({color:0x34434a,roughness:.85});
-const terminalWall=new THREE.Mesh(new THREE.BoxGeometry(1.2,22,510),terminalGlass);terminalWall.position.set(249,12,120);terminalDetail.add(terminalWall);
-const terminalBack=new THREE.Mesh(new THREE.BoxGeometry(1.4,22,510),terminalInterior);terminalBack.position.set(251.1,12,120);terminalDetail.add(terminalBack);
-const canopy=new THREE.Mesh(new THREE.BoxGeometry(455,3.2,132),terminalRoof);canopy.position.set(470,25,-178);terminalDetail.add(canopy);
-const canopyUnderside=new THREE.Mesh(new THREE.BoxGeometry(450,.45,128),new THREE.MeshStandardMaterial({color:0x45545a,roughness:.8}));canopyUnderside.position.set(470,23.25,-178);terminalDetail.add(canopyUnderside);
-for(let z=-130;z<=370;z+=18){
+const terminalWall=new THREE.Mesh(new THREE.BoxGeometry(1.2,22,510),terminalGlass);terminalWall.position.set(249,12,-1530);terminalDetail.add(terminalWall);
+const terminalBack=new THREE.Mesh(new THREE.BoxGeometry(1.4,22,510),terminalInterior);terminalBack.position.set(251.1,12,-1530);terminalDetail.add(terminalBack);
+const canopy=new THREE.Mesh(new THREE.BoxGeometry(455,3.2,132),terminalRoof);canopy.position.set(470,25,-1828);terminalDetail.add(canopy);
+const canopyUnderside=new THREE.Mesh(new THREE.BoxGeometry(450,.45,128),new THREE.MeshStandardMaterial({color:0x45545a,roughness:.8}));canopyUnderside.position.set(470,23.25,-1828);terminalDetail.add(canopyUnderside);
+for(let z=-1780;z<=-1280;z+=18){
  const mullion=new THREE.Mesh(new THREE.BoxGeometry(.32,21,.42),terminalFrame);mullion.position.set(248.25,12,z);terminalDetail.add(mullion);
 }
-for(let z=-110;z<=350;z+=58){
+for(let z=-1760;z<=-1300;z+=58){
  const pier=new THREE.Mesh(new THREE.BoxGeometry(2.2,22,2.2),terminalFrame);pier.position.set(247,12,z);terminalDetail.add(pier);
  const gateSign=document.createElement('canvas');gateSign.width=256;gateSign.height=96;
  const gs=gateSign.getContext('2d');gs.fillStyle='#102b3c';gs.fillRect(0,0,256,96);gs.fillStyle='#eaf4ef';gs.font='bold 54px Arial';gs.textAlign='center';gs.fillText('G'+String(Math.round((z+110)/58+1)).padStart(2,'0'),128,66);
@@ -237,16 +237,16 @@ for(let z=-110;z<=350;z+=58){
  const bridgeWheel=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,1,12),terminalFrame);bridgeWheel.rotation.z=Math.PI/2;bridgeWheel.position.set(303,3.8,z);terminalDetail.add(bridgeWheel);
 }
 for(let x=270;x<690;x+=35){
- const roofRib=new THREE.Mesh(new THREE.BoxGeometry(.45,2.4,126),terminalFrame);roofRib.position.set(x,26.8,-178);terminalDetail.add(roofRib);
+ const roofRib=new THREE.Mesh(new THREE.BoxGeometry(.45,2.4,126),terminalFrame);roofRib.position.set(x,26.8,-1828);terminalDetail.add(roofRib);
 }
-for(let z=-390;z<=630;z+=90){
+for(let z=-2040;z<=-1020;z+=90){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,13,8),terminalFrame);pole.position.set(220,6.5,z);terminalDetail.add(pole);
  const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.2,.35,.8),lightMat);lamp.position.set(220,13,z);terminalDetail.add(lamp);
 }
 // Apron stand markings, lead-in lines, stop bars and illuminated stand identifiers.
 const greenTaxiLight=new THREE.MeshStandardMaterial({color:0x68d8a4,emissive:0x1b8c5a,emissiveIntensity:1.6});
 for(let gate=0;gate<9;gate++){
- const z=-110+gate*58;
+ const z=-1760+gate*58;
  flatMark(airport,1.1,58,214,z,yellowMat,.08);
  flatMark(airport,44,1.2,272,z,markingMat,.08);
  for(let d=-18;d<=18;d+=9){
@@ -269,7 +269,7 @@ function parkedAircraft(x,z,yaw= Math.PI/2){
  return g;
 }
 const parkedAircraftGroups=[];
-for(let i=0;i<6;i++)parkedAircraftGroups.push(parkedAircraft(405,-115+i*54,Math.PI/2));
+for(let i=0;i<6;i++)parkedAircraftGroups.push(parkedAircraft(405,-1765+i*54,Math.PI/2));
 // Detailed airside ground-service fleet: pushback tractors, baggage trains, fuel and catering trucks.
 const serviceWhite=new THREE.MeshStandardMaterial({color:0xe3e6e3,roughness:.78});
 const serviceBlue=new THREE.MeshStandardMaterial({color:0x24516b,roughness:.72});
@@ -302,7 +302,7 @@ function serviceVehicle(x,z,type=0){
  const beacon=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),new THREE.MeshStandardMaterial({color:0xff9b37,emissive:0xd65c12,emissiveIntensity:1.8}));beacon.position.set(0,3.8,-1.4);g.add(beacon);
  return g;
 }
-for(let i=0;i<8;i++)serviceVehicle(275+(i%3)*20,-130+i*48,i%4);
+for(let i=0;i<8;i++)serviceVehicle(275+(i%3)*20,-1780+i*48,i%4);
 // Apron floodlight masts
 for(const x of [180,360,560,740])for(const z of [-260,430]){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,34,8),new THREE.MeshStandardMaterial({color:0x737d7e}));pole.position.set(x,17,z);airport.add(pole);
@@ -566,7 +566,7 @@ const htail=new THREE.Mesh(new THREE.BoxGeometry(30,1,7),white);htail.position.s
 const fin=new THREE.Mesh(new THREE.BoxGeometry(1.3,13,9),white);fin.position.set(0,8,22);plane.add(fin);
 for(const x of [-19,19]){const eng=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,11,16),dark);eng.rotation.x=Math.PI/2;eng.position.set(x,-3,1);plane.add(eng)}
 // Spawn at a T1 apron stand, not hundreds of metres away from the airport scene.
-plane.position.set(360,8,120); plane.rotation.y=-Math.PI/2;
+plane.position.set(360,8,-1530); plane.rotation.y=-Math.PI/2;
 let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='ESTACIONADO', elapsed=0;
 let motionEnabled=false, motionBaseline=null, latestOrientation=null, motionPermission=false;
 const exteriorParts=[fus,nose,tail,wing,htail,fin,...plane.children.filter(o=>![fus,nose,tail,wing,htail,fin].includes(o))];
