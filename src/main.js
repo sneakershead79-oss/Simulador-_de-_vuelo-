@@ -9,11 +9,11 @@ document.querySelector('#app').innerHTML = `
  <div class="panel" style="margin-top:14px"><div class="panel-title"><span>CABINA DE VUELO · INSTRUMENTOS PRINCIPALES</span><span>DATOS DEL SIMULADOR</span></div>
   <div class="instruments">
    <div class="instrument"><h3>VELOCIDAD INDICADA</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">KTS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">OBJETIVO / VLS / VAPP · INDICACIÓN DE PRÁCTICA</div></div>
-   <div class="instrument"><h3>ALTITUDE</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · AJUSTE QNH DE DEMOSTRACIÓN</div></div>
+   <div class="instrument"><h3>ALTITUD</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · AJUSTE QNH DE DEMOSTRACIÓN</div></div>
    <div class="instrument"><h3>VELOCIDAD VERTICAL</h3><div class="readout"><span class="big" id="vs">0</span><span class="unit">FT/MIN</span></div><div class="unit" style="margin-top:12px">ACTITUD DE CABECEO / TRAYECTORIA</div></div>
-   <div class="instrument"><h3>HEADING</h3><div class="readout"><span class="big" id="hdg">240</span><span class="unit">DEG</span></div><div class="unit" style="margin-top:12px">RUMBO MAGNÉTICO · DERROTA</div></div>
+   <div class="instrument"><h3>RUMBO</h3><div class="readout"><span class="big" id="hdg">240</span><span class="unit">DEG</span></div><div class="unit" style="margin-top:12px">RUMBO MAGNÉTICO · DERROTA</div></div>
   </div>
-  <div class="smallgrid"><div class="metric"><label>FASE DE VUELO</label><strong id="phase">ESTACIONADO</strong></div><div class="metric"><label>THRUST</label><strong id="thrust">0%</strong></div><div class="metric"><label>FLAPS</label><strong id="flapread">0</strong></div></div>
+  <div class="smallgrid"><div class="metric"><label>FASE DE VUELO</label><strong id="phase">ESTACIONADO</strong></div><div class="metric"><label>EMPUJE</label><strong id="thrust">0%</strong></div><div class="metric"><label>FLAPS</label><strong id="flapread">0</strong></div></div>
  </div>
 </section>
 <aside>
@@ -22,11 +22,12 @@ document.querySelector('#app').innerHTML = `
   <div class="row"><label for="pitch">CABECEO / ELEVADOR</label><span class="value" id="pitchval">0°</span></div><input id="pitch" type="range" min="-10" max="15" value="0">
   <div class="row"><label for="bank">ALABEO / ALERÓN</label><span class="value" id="bankval">0°</span></div><input id="bank" type="range" min="-30" max="30" value="0">
   <div class="row"><label for="rudder">TIMÓN DE DIRECCIÓN / GUIÑADA</label><span class="value" id="rudderval">0°</span></div><input id="rudder" type="range" min="-15" max="15" value="0">
-  <div class="row"><label for="flaps">FLAPS</label><span class="value" id="flapsval">0</span></div><select id="flaps" style="width:100%"><option value="0">0 · REPLEGADOS</option><option value="1">1 · CONFIGURACIÓN 1</option><option value="2">2 · CONFIGURACIÓN 2</option><option value="3">3 · CONFIGURACIÓN 3</option><option value="4">FULL</option></select>
+  <div class="row"><label for="flaps">FLAPS</label><span class="value" id="flapsval">0</span></div><select id="flaps" style="width:100%"><option value="0">0 · REPLEGADOS</option><option value="1">1 · CONFIGURACIÓN 1</option><option value="2">2 · CONFIGURACIÓN 2</option><option value="3">3 · CONFIGURACIÓN 3</option><option value="4">LLENO</option></select>
   <div class="toggles"><div class="toggle">Tren de aterrizaje <button id="gear">ABAJO</button></div><div class="toggle">Freno de estacionamiento <button id="brake">SET</button></div></div>
   <div class="actions"><button class="primary" id="start">INICIAR VUELO</button><button id="pause">PAUSAR</button><button id="reset" class="danger">REINICIAR ESCENARIO</button><button id="camera">CAMBIAR CÁMARA</button></div>
+  <div class="keyboard-help"><strong>ATAJOS DE TECLADO</strong><span>W / S · Cabeceo</span><span>A / D · Alabeo</span><span>Q / E · Guiñada</span><span>↑ / ↓ · Aumentar o reducir empuje</span><span>ESPACIO · Pausar / reanudar</span></div>
  </div></div>
- <div class="panel"><div class="panel-title"><span>SECUENCIA PREVIA AL VUELO</span><span>DEMO</span></div><div class="checklist" id="checks">
+ <div class="panel"><div class="panel-title"><span>SECUENCIA PREVIA AL VUELO</span><span>DEMOSTRACIÓN</span></div><div class="checklist" id="checks">
   <div class="check"><i class="lamp ok"></i> Aeronave en estado inicial (apagada)</div><div class="check"><i class="lamp"></i> Energía externa / baterías</div><div class="check"><i class="lamp"></i> Bombas de combustible / APU</div><div class="check"><i class="lamp"></i> Secuencia de arranque de motores</div><div class="check"><i class="lamp"></i> Comprobación de controles de vuelo</div><div class="check"><i class="lamp"></i> Autorización de rodaje / configuración de despegue</div>
  </div><div class="note">Procedimientos simplificados para demostración. No representa una checklist oficial Airbus ni datos operacionales reales.</div></div>
 
@@ -298,11 +299,11 @@ function updateUI(){
  $('status').textContent=active?'● SIMULADOR ACTIVO · LEBL':'● '+phase+' · LEBL';
 }
 for(const id of ['throttle','pitch','bank','rudder','flaps'])$(id).addEventListener('input',()=>{$(id+'val')&&($(id+'val').textContent=$(id).value+(id==='throttle'?'%':id==='pitch'||id==='bank'||id==='rudder'?'°':''));});
-$('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'ABAJO':'UP'};
-$('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'SET':'RELEASED'};
-$('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;$('brake').textContent='RELEASED';updateUI()};
+$('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'ABAJO':'ARRIBA'};
+$('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'ACTIVADO':'LIBERADO'};
+$('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;$('brake').textContent='LIBERADO';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
-$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,Math.PI,0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='SET';updateUI()};
+$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,Math.PI,0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
 $('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CÁMARA 01 · CABINA (3.ª PERSONA)','CÁMARA 02 · VISTA GENERAL DEL AEROPUERTO','CÁMARA 03 · SEGUIMIENTO EXTERIOR'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
 $('camera').textContent='CAMBIAR VISTA · CABINA';
 const keyState={};window.addEventListener('keydown',e=>{keyState[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false});
