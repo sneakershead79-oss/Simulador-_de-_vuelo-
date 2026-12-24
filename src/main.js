@@ -2,45 +2,45 @@ import * as THREE from 'three';
 import './style.css';
 
 document.querySelector('#app').innerHTML = `
-<header><div><div class="brand">BCN<span>FLIGHT</span> LAB</div><div class="sub">A320 · PROFESSIONAL TRAINING CONCEPT</div></div><div class="status" id="status">● PARKED · LEBL</div></header>
+<header><div><div class="brand">BCN<span>FLIGHT</span> LAB</div><div class="sub">A320 · SIMULADOR EDUCATIVO</div></div><div class="status" id="status">● ESTACIONADO · LEBL</div></header>
 <main>
 <section>
- <div class="panel"><div class="panel-title"><span>EXTERIOR VIEW · BARCELONA EL PRAT</span><span>LEBL / RWY 24L · SCENARIO</span></div><div id="scene"><div class="scene-tag" id="viewtag">CAM 01 · TOWER VIEW</div></div></div>
- <div class="panel" style="margin-top:14px"><div class="panel-title"><span>FLIGHT DECK · PRIMARY FLIGHT DISPLAYS</span><span>SIM DATA</span></div>
+ <div class="panel"><div class="panel-title"><span>VISTA EXTERIOR · BARCELONA-EL PRAT</span><span>LEBL / PISTA 24L · ESCENARIO</span></div><div id="scene"><div class="scene-tag" id="viewtag">CÁMARA 01 · VISTA TORRE</div></div></div>
+ <div class="panel" style="margin-top:14px"><div class="panel-title"><span>CABINA DE VUELO · INSTRUMENTOS PRINCIPALES</span><span>DATOS DEL SIMULADOR</span></div>
   <div class="instruments">
-   <div class="instrument"><h3>INDICATED AIRSPEED</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">KTS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">TARGET / VLS / VAPP · TRAINING DISPLAY</div></div>
-   <div class="instrument"><h3>ALTITUDE</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · QNH SETTING DEMO</div></div>
-   <div class="instrument"><h3>VERTICAL SPEED</h3><div class="readout"><span class="big" id="vs">0</span><span class="unit">FT/MIN</span></div><div class="unit" style="margin-top:12px">PITCH ATTITUDE / FLIGHT PATH</div></div>
-   <div class="instrument"><h3>HEADING</h3><div class="readout"><span class="big" id="hdg">240</span><span class="unit">DEG</span></div><div class="unit" style="margin-top:12px">MAGNETIC HEADING · TRACK</div></div>
+   <div class="instrument"><h3>VELOCIDAD INDICADA</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">KTS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">OBJETIVO / VLS / VAPP · INDICACIÓN DE PRÁCTICA</div></div>
+   <div class="instrument"><h3>ALTITUDE</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · AJUSTE QNH DE DEMOSTRACIÓN</div></div>
+   <div class="instrument"><h3>VELOCIDAD VERTICAL</h3><div class="readout"><span class="big" id="vs">0</span><span class="unit">FT/MIN</span></div><div class="unit" style="margin-top:12px">ACTITUD DE CABECEO / TRAYECTORIA</div></div>
+   <div class="instrument"><h3>HEADING</h3><div class="readout"><span class="big" id="hdg">240</span><span class="unit">DEG</span></div><div class="unit" style="margin-top:12px">RUMBO MAGNÉTICO · DERROTA</div></div>
   </div>
-  <div class="smallgrid"><div class="metric"><label>FLIGHT PHASE</label><strong id="phase">PARKED</strong></div><div class="metric"><label>THRUST</label><strong id="thrust">0%</strong></div><div class="metric"><label>FLAPS</label><strong id="flapread">0</strong></div></div>
+  <div class="smallgrid"><div class="metric"><label>FASE DE VUELO</label><strong id="phase">ESTACIONADO</strong></div><div class="metric"><label>THRUST</label><strong id="thrust">0%</strong></div><div class="metric"><label>FLAPS</label><strong id="flapread">0</strong></div></div>
  </div>
 </section>
 <aside>
- <div class="panel"><div class="panel-title"><span>FLIGHT CONTROLS</span><span>MANUAL</span></div><div class="controls">
-  <div class="row"><label for="throttle">THRUST LEVERS</label><span class="value" id="throttleval">0%</span></div><input id="throttle" type="range" min="0" max="100" value="0">
-  <div class="row"><label for="pitch">PITCH / ELEVATOR</label><span class="value" id="pitchval">0°</span></div><input id="pitch" type="range" min="-10" max="15" value="0">
-  <div class="row"><label for="bank">BANK / AILERON</label><span class="value" id="bankval">0°</span></div><input id="bank" type="range" min="-30" max="30" value="0">
-  <div class="row"><label for="rudder">RUDDER / YAW</label><span class="value" id="rudderval">0°</span></div><input id="rudder" type="range" min="-15" max="15" value="0">
-  <div class="row"><label for="flaps">FLAPS</label><span class="value" id="flapsval">0</span></div><select id="flaps" style="width:100%"><option value="0">0 · RETRACTED</option><option value="1">1 · CONFIG 1</option><option value="2">2 · CONFIG 2</option><option value="3">3 · CONFIG 3</option><option value="4">FULL</option></select>
-  <div class="toggles"><div class="toggle">Landing gear <button id="gear">DOWN</button></div><div class="toggle">Parking brake <button id="brake">SET</button></div></div>
-  <div class="actions"><button class="primary" id="start">START FLIGHT</button><button id="pause">PAUSE</button><button id="reset" class="danger">RESET SCENARIO</button><button id="camera">CHANGE CAMERA</button></div>
+ <div class="panel"><div class="panel-title"><span>CONTROLES DE VUELO</span><span>MANUAL</span></div><div class="controls">
+  <div class="row"><label for="throttle">PALANCAS DE EMPUJE</label><span class="value" id="throttleval">0%</span></div><input id="throttle" type="range" min="0" max="100" value="0">
+  <div class="row"><label for="pitch">CABECEO / ELEVADOR</label><span class="value" id="pitchval">0°</span></div><input id="pitch" type="range" min="-10" max="15" value="0">
+  <div class="row"><label for="bank">ALABEO / ALERÓN</label><span class="value" id="bankval">0°</span></div><input id="bank" type="range" min="-30" max="30" value="0">
+  <div class="row"><label for="rudder">TIMÓN DE DIRECCIÓN / GUIÑADA</label><span class="value" id="rudderval">0°</span></div><input id="rudder" type="range" min="-15" max="15" value="0">
+  <div class="row"><label for="flaps">FLAPS</label><span class="value" id="flapsval">0</span></div><select id="flaps" style="width:100%"><option value="0">0 · REPLEGADOS</option><option value="1">1 · CONFIGURACIÓN 1</option><option value="2">2 · CONFIGURACIÓN 2</option><option value="3">3 · CONFIGURACIÓN 3</option><option value="4">FULL</option></select>
+  <div class="toggles"><div class="toggle">Tren de aterrizaje <button id="gear">ABAJO</button></div><div class="toggle">Freno de estacionamiento <button id="brake">SET</button></div></div>
+  <div class="actions"><button class="primary" id="start">INICIAR VUELO</button><button id="pause">PAUSAR</button><button id="reset" class="danger">REINICIAR ESCENARIO</button><button id="camera">CAMBIAR CÁMARA</button></div>
  </div></div>
- <div class="panel"><div class="panel-title"><span>PRE-FLIGHT FLOW</span><span>DEMO</span></div><div class="checklist" id="checks">
-  <div class="check"><i class="lamp ok"></i> Aircraft cold & dark state loaded</div><div class="check"><i class="lamp"></i> External power / batteries</div><div class="check"><i class="lamp"></i> Fuel pumps / APU</div><div class="check"><i class="lamp"></i> Engine start sequence</div><div class="check"><i class="lamp"></i> Flight controls check</div><div class="check"><i class="lamp"></i> Taxi clearance / take-off config</div>
+ <div class="panel"><div class="panel-title"><span>SECUENCIA PREVIA AL VUELO</span><span>DEMO</span></div><div class="checklist" id="checks">
+  <div class="check"><i class="lamp ok"></i> Aeronave en estado inicial (apagada)</div><div class="check"><i class="lamp"></i> Energía externa / baterías</div><div class="check"><i class="lamp"></i> Bombas de combustible / APU</div><div class="check"><i class="lamp"></i> Secuencia de arranque de motores</div><div class="check"><i class="lamp"></i> Comprobación de controles de vuelo</div><div class="check"><i class="lamp"></i> Autorización de rodaje / configuración de despegue</div>
  </div><div class="note">Procedimientos simplificados para demostración. No representa una checklist oficial Airbus ni datos operacionales reales.</div></div>
 
- <div class="panel"><div class="panel-title"><span>MCDU · FLIGHT PLAN</span><span>TRAINING MODE</span></div>
+ <div class="panel"><div class="panel-title"><span>MCDU · PLAN DE VUELO</span><span>MODO PRÁCTICA</span></div>
   <div class="controls">
-   <div class="row"><label>FROM / TO</label><span class="value">LEBL → LEPA</span></div>
+   <div class="row"><label>ORIGEN / DESTINO</label><span class="value">LEBL → LEPA</span></div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-    <label class="unit">ORIGIN<input id="origin" value="LEBL" maxlength="4" style="display:block;width:100%;margin-top:5px;text-transform:uppercase;background:#07111b;color:#b9f4e9;border:1px solid #355165;border-radius:6px;padding:9px;font:14px 'DM Mono'"></label>
-    <label class="unit">DESTINATION<input id="destination" value="LEPA" maxlength="4" style="display:block;width:100%;margin-top:5px;text-transform:uppercase;background:#07111b;color:#b9f4e9;border:1px solid #355165;border-radius:6px;padding:9px;font:14px 'DM Mono'"></label>
+    <label class="unit">ORIGEN<input id="origin" value="LEBL" maxlength="4" style="display:block;width:100%;margin-top:5px;text-transform:uppercase;background:#07111b;color:#b9f4e9;border:1px solid #355165;border-radius:6px;padding:9px;font:14px 'DM Mono'"></label>
+    <label class="unit">DESTINO<input id="destination" value="LEPA" maxlength="4" style="display:block;width:100%;margin-top:5px;text-transform:uppercase;background:#07111b;color:#b9f4e9;border:1px solid #355165;border-radius:6px;padding:9px;font:14px 'DM Mono'"></label>
    </div>
-   <div class="row"><label>FLIGHT LEVEL</label><span class="value" id="flval">FL120</span></div><input id="flightlevel" type="range" min="50" max="390" step="10" value="120">
-   <div class="row"><label>INITIAL HEADING</label><span class="value" id="routehdg">240°</span></div>
-   <button id="loadroute" class="primary" style="width:100%;margin-top:10px">INSERT FLIGHT PLAN</button>
-   <div id="routefeedback" class="unit" style="margin-top:10px;line-height:1.6">NO ACTIVE FLIGHT PLAN · ENTER ICAO CODES</div>
+   <div class="row"><label>NIVEL DE VUELO</label><span class="value" id="flval">FL120</span></div><input id="flightlevel" type="range" min="50" max="390" step="10" value="120">
+   <div class="row"><label>RUMBO INICIAL</label><span class="value" id="routehdg">240°</span></div>
+   <button id="loadroute" class="primary" style="width:100%;margin-top:10px">CARGAR PLAN DE VUELO</button>
+   <div id="routefeedback" class="unit" style="margin-top:10px;line-height:1.6">SIN PLAN DE VUELO · INTRODUCE CÓDIGOS OACI</div>
   </div>
  </div>
 </aside>
@@ -197,7 +197,7 @@ const htail=new THREE.Mesh(new THREE.BoxGeometry(30,1,7),white);htail.position.s
 const fin=new THREE.Mesh(new THREE.BoxGeometry(1.3,13,9),white);fin.position.set(0,8,22);plane.add(fin);
 for(const x of [-19,19]){const eng=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,11,16),dark);eng.rotation.x=Math.PI/2;eng.position.set(x,-3,1);plane.add(eng)}
 plane.position.set(0,8,-850); plane.rotation.y=Math.PI;
-let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='PARKED', elapsed=0;
+let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='ESTACIONADO', elapsed=0;
 const exteriorParts=[fus,nose,tail,wing,htail,fin,...plane.children.filter(o=>![fus,nose,tail,wing,htail,fin].includes(o))];
 const cockpit=new THREE.Group();plane.add(cockpit);
 const cockpitDark=new THREE.MeshStandardMaterial({color:0x111a21,roughness:.72});
@@ -212,7 +212,7 @@ function displayTexture(kind){
  q.strokeStyle='#69b6d2';q.lineWidth=4;
  if(kind==='PFD'){q.fillStyle='#173c65';q.fillRect(20,60,472,118);q.fillStyle='#765b37';q.fillRect(20,178,472,110);q.strokeStyle='#e7d86d';q.beginPath();q.moveTo(20,175);q.lineTo(492,175);q.stroke();q.strokeStyle='#f1d56c';q.beginPath();q.moveTo(256,80);q.lineTo(256,270);q.moveTo(190,175);q.lineTo(322,175);q.stroke()}
  else if(kind==='ND'){q.strokeStyle='#54c9a8';q.beginPath();q.arc(256,180,105,0,Math.PI*2);q.stroke();q.beginPath();q.moveTo(256,70);q.lineTo(256,285);q.moveTo(145,180);q.lineTo(367,180);q.stroke();q.strokeStyle='#e3d45e';q.beginPath();q.moveTo(256,180);q.lineTo(300,100);q.lineTo(340,70);q.stroke()}
- else {q.fillStyle='#d9b66d';q.font='20px monospace';q.fillText('ENG 1         ENG 2',28,100);q.fillText('N1   0.0       0.0',28,150);q.fillText('FUEL           HYD',28,205);q.fillText('STATUS         DOOR',28,260)}
+ else {q.fillStyle='#d9b66d';q.font='20px monospace';q.fillText('MOTOR 1       MOTOR 2',28,100);q.fillText('N1   0.0       0.0',28,150);q.fillText('COMB.          HIDR.',28,205);q.fillText('ESTADO        PUERTA',28,260)}
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
 }
 function cockpitScreen(x,y,z,w,h,kind){
@@ -273,31 +273,47 @@ const haircap=new THREE.Mesh(new THREE.SphereGeometry(.8,18,10,0,Math.PI*2,0,Mat
 const headset=new THREE.Mesh(new THREE.TorusGeometry(.86,.12,8,24,Math.PI),cockpitDark);headset.position.set(0,6.12,-.1);headset.rotation.z=Math.PI;pilot.add(headset);
 for(const x of [-.82,.82]){const ear=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.42,12),cockpitDark);ear.rotation.z=Math.PI/2;ear.position.set(x,6.1,-.05);pilot.add(ear)}
 const shoulderBar=new THREE.Mesh(new THREE.BoxGeometry(2.2,.22,.28),new THREE.MeshStandardMaterial({color:0x9c9b8c}));shoulderBar.position.set(0,4.85,.85);pilot.add(shoulderBar);
+// Uniforme de comandante: cuello, hombreras, galones y brazos apoyados hacia los mandos.
+const shirt=new THREE.MeshStandardMaterial({color:0xe7e5dc,roughness:.9});
+const gold=new THREE.MeshStandardMaterial({color:0xc9a34e,metalness:.45,roughness:.4});
+const sleeveGeo=new THREE.CapsuleGeometry(.43,1.05,5,10);
+for(const side of [-1,1]){
+ const sleeve=new THREE.Mesh(sleeveGeo,uniform);sleeve.position.set(side*1.03,4.35,-.65);sleeve.rotation.z=side*.62;pilot.add(sleeve);
+ const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.25,1.05,5,10),shirt);forearm.position.set(side*1.34,3.8,-1.55);forearm.rotation.x=-.25;forearm.rotation.z=side*.18;pilot.add(forearm);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.25,14,10),skin);hand.scale.set(1,.72,1.25);hand.position.set(side*1.38,3.45,-2.05);pilot.add(hand);
+ const epaulette=new THREE.Mesh(new THREE.BoxGeometry(.52,.12,.72),cockpitDark);epaulette.position.set(side*.78,4.82,.35);pilot.add(epaulette);
+ for(let stripe=0;stripe<3;stripe++){const band=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.12),gold);band.position.set(side*.78,4.91,.12+stripe*.17);pilot.add(band)}
+}
+const collar=new THREE.Mesh(new THREE.ConeGeometry(.42,.55,4),shirt);collar.position.set(0,5.12,-.12);collar.rotation.y=Math.PI/4;pilot.add(collar);
+const tie=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,4),new THREE.MeshStandardMaterial({color:0x9d2935,roughness:.7}));tie.position.set(0,4.85,-.54);pilot.add(tie);
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(.72,.76,.35,18),uniform);cap.position.set(0,6.83,-.08);pilot.add(cap);
+const brim=new THREE.Mesh(new THREE.BoxGeometry(1.25,.1,.58),cockpitDark);brim.position.set(0,6.72,-.55);pilot.add(brim);
+
 const $=id=>document.getElementById(id);
 function updateUI(){
  $('ias').textContent=Math.round(speed);$('iasbar').style.width=Math.min(speed/180*100,100)+'%';
- $('alt').textContent=Math.round(altitude).toLocaleString('en-US');$('altbar').style.width=Math.min(altitude/12000*100,100)+'%';
+ $('alt').textContent=Math.round(altitude).toLocaleString('es-ES');$('altbar').style.width=Math.min(altitude/12000*100,100)+'%';
  $('vs').textContent=Math.round(vertical);$('hdg').textContent=Math.round((heading+360)%360).toString().padStart(3,'0');
  $('phase').textContent=phase;$('thrust').textContent=$('throttle').value+'%';$('flapread').textContent=$('flaps').value;
- $('status').textContent=active?'● SIM ACTIVE · LEBL':'● '+phase+' · LEBL';
+ $('status').textContent=active?'● SIMULADOR ACTIVO · LEBL':'● '+phase+' · LEBL';
 }
 for(const id of ['throttle','pitch','bank','rudder','flaps'])$(id).addEventListener('input',()=>{$(id+'val')&&($(id+'val').textContent=$(id).value+(id==='throttle'?'%':id==='pitch'||id==='bank'||id==='rudder'?'°':''));});
-$('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'DOWN':'UP'};
+$('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'ABAJO':'UP'};
 $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'SET':'RELEASED'};
-$('start').onclick=()=>{active=true;paused=false;phase='TAXI';brake=false;$('brake').textContent='RELEASED';updateUI()};
-$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE'};
-$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='PARKED';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,Math.PI,0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='DOWN';$('brake').textContent='SET';updateUI()};
-$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CAM 01 · COCKPIT 3P','CAM 02 · AIRPORT OVERVIEW','CAM 03 · CHASE VIEW'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
-$('camera').textContent='CHANGE VIEW · COCKPIT';
+$('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;$('brake').textContent='RELEASED';updateUI()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
+$('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,Math.PI,0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='SET';updateUI()};
+$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CÁMARA 01 · CABINA (3.ª PERSONA)','CÁMARA 02 · VISTA GENERAL DEL AEROPUERTO','CÁMARA 03 · SEGUIMIENTO EXTERIOR'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
+$('camera').textContent='CAMBIAR VISTA · CABINA';
 const keyState={};window.addEventListener('keydown',e=>{keyState[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false});
 function keyboardControls(){const pairs=[['w','pitch',1],['s','pitch',-1],['a','bank',-1],['d','bank',1],['q','rudder',-1],['e','rudder',1]];for(const [k,id,dir] of pairs){if(keyState[k])$(id).value=THREE.MathUtils.clamp(Number($(id).value)+dir*(id==='pitch'?.45:.8),Number($(id).min),Number($(id).max));}if(keyState['arrowup'])$('throttle').value=Math.min(100,Number($('throttle').value)+.5);if(keyState['arrowdown'])$('throttle').value=Math.max(0,Number($('throttle').value)-.5);if(keyState[' ']){keyState[' ']=false;$('pause').click()}['throttle','pitch','bank','rudder'].forEach(id=>$(id).dispatchEvent(new Event('input')))}
 
 $('flightlevel').addEventListener('input',()=>{$('flval').textContent='FL'+String($('flightlevel').value).padStart(3,'0')});
 $('loadroute').onclick=()=>{
  const from=$('origin').value.trim().toUpperCase(), to=$('destination').value.trim().toUpperCase();
- if(!/^[A-Z]{4}$/.test(from)||!/^[A-Z]{4}$/.test(to)||from===to){$('routefeedback').textContent='INVALID ENTRY · USE TWO DIFFERENT 4-LETTER ICAO CODES';return}
+ if(!/^[A-Z]{4}$/.test(from)||!/^[A-Z]{4}$/.test(to)||from===to){$('routefeedback').textContent='ENTRADA NO VÁLIDA · USA DOS CÓDIGOS OACI DISTINTOS DE 4 LETRAS';return}
  $('origin').value=from;$('destination').value=to;
- $('routefeedback').textContent=`F-PLN INSERTED · ${from} → ${to} · CRZ FL${String($('flightlevel').value).padStart(3,'0')} · DEMO ROUTE ONLY`;
+ $('routefeedback').textContent=`PLAN DE VUELO CARGADO · ${from} → ${to} · CRUCERO FL${String($('flightlevel').value).padStart(3,'0')} · RUTA SIMULADA`;
  $('routehdg').textContent=String(Math.round(heading)).padStart(3,'0')+'°';
 };
 function animate(){
@@ -311,7 +327,7 @@ function animate(){
   plane.position.z-=speed*.08*dt;plane.position.y=8+altitude*.012;
   plane.rotation.z=THREE.MathUtils.damp(plane.rotation.z,-bank*.009,2,dt);
   plane.rotation.x=THREE.MathUtils.damp(plane.rotation.x,pitch*.012,2,dt);
-  if(altitude>50)phase='AIRBORNE';else if(speed>35)phase='TAKEOFF ROLL';else phase='TAXI';
+  if(altitude>50)phase='EN VUELO';else if(speed>35)phase='CARRERA DE DESPEGUE';else phase='RODAJE';
  }
  keyboardControls();
  if(cam===0){const cp=plane.localToWorld(new THREE.Vector3(2.7,9.3,11.5));const ct=plane.localToWorld(new THREE.Vector3(0,5.1,-28));camera.position.lerp(cp,.12);const up=plane.localToWorld(new THREE.Vector3(0,1,0)).sub(plane.position).normalize();camera.up.lerp(up,.12);camera.lookAt(ct)}else{const target=cam===1?new THREE.Vector3(0,120,-100):new THREE.Vector3(plane.position.x+100,plane.position.y+55,plane.position.z-150);camera.position.lerp(target,.035);camera.lookAt(plane.position)}
@@ -319,4 +335,4 @@ function animate(){
 }
 const clock=new THREE.Clock();
 window.addEventListener('resize',()=>{camera.aspect=mount.clientWidth/mount.clientHeight;camera.updateProjectionMatrix();renderer.setSize(mount.clientWidth,mount.clientHeight)});
-cockpit.visible=true;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CAM 01 · COCKPIT 3P';updateUI();animate();
+cockpit.visible=true;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CÁMARA 01 · CABINA (3.ª PERSONA)';updateUI();animate();
