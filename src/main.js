@@ -181,6 +181,50 @@ for(let i=0;i<9;i++){
  const bridge=new THREE.Mesh(new THREE.BoxGeometry(42,5,7),new THREE.MeshStandardMaterial({color:0xbfc8c7,metalness:.25,roughness:.6}));bridge.position.set(300,8,z);airport.add(bridge);
  const support=new THREE.Mesh(new THREE.BoxGeometry(5,8,5),new THREE.MeshStandardMaterial({color:0x899394}));support.position.set(318,4,z);airport.add(support);
 }
+// Terminal T1-inspired airside frontage: glass curtain wall, roof canopy, structural ribs and gate piers.
+const terminalDetail=new THREE.Group();airport.add(terminalDetail);
+const terminalGlass=new THREE.MeshPhysicalMaterial({color:0x8db8c1,metalness:.28,roughness:.2,transparent:true,opacity:.72,clearcoat:.8});
+const terminalFrame=new THREE.MeshStandardMaterial({color:0x657579,metalness:.48,roughness:.42});
+const terminalRoof=new THREE.MeshStandardMaterial({color:0xc5c9c4,metalness:.22,roughness:.62});
+const terminalInterior=new THREE.MeshStandardMaterial({color:0x34434a,roughness:.85});
+const terminalWall=new THREE.Mesh(new THREE.BoxGeometry(1.2,22,510),terminalGlass);terminalWall.position.set(249,12,120);terminalDetail.add(terminalWall);
+const terminalBack=new THREE.Mesh(new THREE.BoxGeometry(1.4,22,510),terminalInterior);terminalBack.position.set(251.1,12,120);terminalDetail.add(terminalBack);
+const canopy=new THREE.Mesh(new THREE.BoxGeometry(455,3.2,132),terminalRoof);canopy.position.set(470,25,-178);terminalDetail.add(canopy);
+const canopyUnderside=new THREE.Mesh(new THREE.BoxGeometry(450,.45,128),new THREE.MeshStandardMaterial({color:0x45545a,roughness:.8}));canopyUnderside.position.set(470,23.25,-178);terminalDetail.add(canopyUnderside);
+for(let z=-130;z<=370;z+=18){
+ const mullion=new THREE.Mesh(new THREE.BoxGeometry(.32,21,.42),terminalFrame);mullion.position.set(248.25,12,z);terminalDetail.add(mullion);
+}
+for(let z=-110;z<=350;z+=58){
+ const pier=new THREE.Mesh(new THREE.BoxGeometry(2.2,22,2.2),terminalFrame);pier.position.set(247,12,z);terminalDetail.add(pier);
+ const gateSign=document.createElement('canvas');gateSign.width=256;gateSign.height=96;
+ const gs=gateSign.getContext('2d');gs.fillStyle='#102b3c';gs.fillRect(0,0,256,96);gs.fillStyle='#eaf4ef';gs.font='bold 54px Arial';gs.textAlign='center';gs.fillText('G'+String(Math.round((z+110)/58+1)).padStart(2,'0'),128,66);
+ const gateTex=new THREE.CanvasTexture(gateSign);gateTex.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(10,3.8),new THREE.MeshBasicMaterial({map:gateTex}));
+ sign.position.set(246,18,z);sign.rotation.y=Math.PI/2;terminalDetail.add(sign);
+ // Telescopic passenger boarding bridge with glazed corridor, articulated head and support tower.
+ const bridgeBase=new THREE.Mesh(new THREE.BoxGeometry(34,4.2,5.2),terminalGlass);bridgeBase.position.set(287,9,z);terminalDetail.add(bridgeBase);
+ const bridgeRoof=new THREE.Mesh(new THREE.BoxGeometry(35,1,6),terminalFrame);bridgeRoof.position.set(287,11.5,z);terminalDetail.add(bridgeRoof);
+ const bridgeHead=new THREE.Mesh(new THREE.BoxGeometry(7,5.2,7.2),terminalGlass);bridgeHead.position.set(306,8.5,z);terminalDetail.add(bridgeHead);
+ const bridgeWheel=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,1,12),terminalFrame);bridgeWheel.rotation.z=Math.PI/2;bridgeWheel.position.set(303,3.8,z);terminalDetail.add(bridgeWheel);
+}
+for(let x=270;x<690;x+=35){
+ const roofRib=new THREE.Mesh(new THREE.BoxGeometry(.45,2.4,126),terminalFrame);roofRib.position.set(x,26.8,-178);terminalDetail.add(roofRib);
+}
+for(let z=-390;z<=630;z+=90){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,13,8),terminalFrame);pole.position.set(220,6.5,z);terminalDetail.add(pole);
+ const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.2,.35,.8),lightMat);lamp.position.set(220,13,z);terminalDetail.add(lamp);
+}
+// Apron stand markings, lead-in lines, stop bars and illuminated stand identifiers.
+const greenTaxiLight=new THREE.MeshStandardMaterial({color:0x68d8a4,emissive:0x1b8c5a,emissiveIntensity:1.6});
+for(let gate=0;gate<9;gate++){
+ const z=-110+gate*58;
+ flatMark(airport,1.1,58,214,z,yellowMat,.08);
+ flatMark(airport,44,1.2,272,z,markingMat,.08);
+ for(let d=-18;d<=18;d+=9){
+  const stop=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.7),greenTaxiLight);stop.position.set(238,.15,z+d);airport.add(stop);
+ }
+ const standBox=new THREE.Mesh(new THREE.BoxGeometry(22,.08,18),new THREE.MeshBasicMaterial({color:0x3e9b86,wireframe:true}));standBox.position.set(350,.12,z);airport.add(standBox);
+}
 // Parked narrow-body aircraft, ground-service vehicles and stand equipment.
 function parkedAircraft(x,z,yaw= Math.PI/2){
  const g=new THREE.Group();g.position.set(x,1.5,z);g.rotation.y=yaw;airport.add(g);
@@ -195,7 +239,8 @@ function parkedAircraft(x,z,yaw= Math.PI/2){
  for(const wz of [-13,12])for(const wx of [-1.6,1.6]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,10),new THREE.MeshStandardMaterial({color:0x171a1c}));wheel.rotation.z=Math.PI/2;wheel.position.set(wx,-2,wz);g.add(wheel)}
  return g;
 }
-for(let i=0;i<6;i++)parkedAircraft(405,-115+i*54,Math.PI/2);
+const parkedAircraftGroups=[];
+for(let i=0;i<6;i++)parkedAircraftGroups.push(parkedAircraft(405,-115+i*54,Math.PI/2));
 const serviceWhite=new THREE.MeshStandardMaterial({color:0xe3e6e3,roughness:.85});
 for(let i=0;i<8;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(8,3,4),serviceWhite);v.position.set(280+Math.random()*45,1.1,-130+i*48);airport.add(v)}
 // Apron floodlight masts
@@ -410,6 +455,53 @@ plane.position.set(0,8,-850); plane.rotation.y=-THREE.MathUtils.degToRad(240);
 let active=false, paused=false, gearDown=true, brake=true, cam=0, speed=0, altitude=0, heading=240, vertical=0, phase='ESTACIONADO', elapsed=0;
 let motionEnabled=false, motionBaseline=null, latestOrientation=null, motionPermission=false;
 const exteriorParts=[fus,nose,tail,wing,htail,fin,...plane.children.filter(o=>![fus,nose,tail,wing,htail,fin].includes(o))];
+// Exterior A320 model: lightweight GLB (CC BY 4.0), normalized to a 37.6 m class airframe.
+// The procedural aircraft remains as a fallback if the remote asset is unavailable.
+const aircraftModelGroup=new THREE.Group();
+aircraftModelGroup.name='A320 exterior high-detail model';
+aircraftModelGroup.visible=false;
+plane.add(aircraftModelGroup);
+let aircraftModelReady=false;
+const aircraftLoader=new GLTFLoader();
+const aircraftAssetUrl='https://raw.githubusercontent.com/amvlab/aircraft-models/main/models/A320_nologo.glb';
+aircraftLoader.load(aircraftAssetUrl,(gltf)=>{
+ const aircraft=gltf.scene;
+ aircraft.name='A320 external airframe · CC BY 4.0';
+ aircraft.traverse(o=>{
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   for(const mat of mats)if(mat){mat.envMapIntensity=1.05;mat.needsUpdate=true}
+  }
+ });
+ aircraft.updateMatrixWorld(true);
+ let bounds=new THREE.Box3().setFromObject(aircraft);
+ let dimensions=bounds.getSize(new THREE.Vector3());
+ // Align the longest horizontal model axis with the simulator longitudinal Z axis.
+ if(dimensions.x>dimensions.z){aircraft.rotation.y=Math.PI/2;aircraft.updateMatrixWorld(true);bounds=new THREE.Box3().setFromObject(aircraft);dimensions=bounds.getSize(new THREE.Vector3())}
+ const scale=37.6/Math.max(dimensions.x,dimensions.z);
+ aircraft.scale.setScalar(scale);
+ aircraft.updateMatrixWorld(true);
+ bounds=new THREE.Box3().setFromObject(aircraft);
+ aircraft.position.x-=(bounds.min.x+bounds.max.x)/2;
+ aircraft.position.z-=(bounds.min.z+bounds.max.z)/2;
+ aircraft.position.y-=bounds.min.y;
+ aircraftModelGroup.add(aircraft);
+ aircraftModelReady=true;
+ exteriorParts.forEach(o=>o.visible=false);
+ aircraftModelGroup.visible=cam>=6;
+ // Replace schematic parked traffic with copies of the same properly proportioned A320 model.
+ for(const old of parkedAircraftGroups){
+  const parked=aircraft.clone(true);
+  parked.position.copy(old.position);
+  parked.rotation.copy(old.rotation);
+  parked.scale.copy(old.scale);
+  airport.add(parked);
+  old.visible=false;
+ }
+ console.info('Modelo exterior A320 cargado y normalizado',dimensions);
+},undefined,error=>{
+ console.warn('Modelo exterior A320 no disponible; se conserva el avión alternativo.',error);
+});
 const cockpit=new THREE.Group();plane.add(cockpit);
 // Modelo detallado de cabina A320 procedente de FlightGear A320-family.
 // Ejes originales: X longitudinal (nariz hacia -X), Y vertical, Z transversal.
