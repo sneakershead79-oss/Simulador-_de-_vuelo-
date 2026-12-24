@@ -270,8 +270,39 @@ function parkedAircraft(x,z,yaw= Math.PI/2){
 }
 const parkedAircraftGroups=[];
 for(let i=0;i<6;i++)parkedAircraftGroups.push(parkedAircraft(405,-115+i*54,Math.PI/2));
-const serviceWhite=new THREE.MeshStandardMaterial({color:0xe3e6e3,roughness:.85});
-for(let i=0;i<8;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(8,3,4),serviceWhite);v.position.set(280+Math.random()*45,1.1,-130+i*48);airport.add(v)}
+// Detailed airside ground-service fleet: pushback tractors, baggage trains, fuel and catering trucks.
+const serviceWhite=new THREE.MeshStandardMaterial({color:0xe3e6e3,roughness:.78});
+const serviceBlue=new THREE.MeshStandardMaterial({color:0x24516b,roughness:.72});
+const serviceYellow=new THREE.MeshStandardMaterial({color:0xe6b83f,roughness:.75});
+const serviceGlass=new THREE.MeshStandardMaterial({color:0x315e6c,metalness:.2,roughness:.2});
+const rubber=new THREE.MeshStandardMaterial({color:0x171b1d,roughness:1});
+function serviceVehicle(x,z,type=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-Math.PI/2;airport.add(g);
+ const chassis=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.05,7.2),type===2?serviceYellow:serviceWhite);chassis.position.y=1.35;g.add(chassis);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(2.9,2.1,2.5),serviceWhite);cab.position.set(0,2.55,-1.7);g.add(cab);
+ const wind=new THREE.Mesh(new THREE.BoxGeometry(2.55,1.15,.12),serviceGlass);wind.position.set(0,2.75,-2.98);g.add(wind);
+ for(const xx of [-1.25,1.25])for(const zz of [-2.4,2.35]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.34,12),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.72,zz);g.add(wheel);
+ }
+ if(type===0){
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,4.8,16),new THREE.MeshStandardMaterial({color:0xd9dfe0,metalness:.35,roughness:.4}));tank.rotation.x=Math.PI/2;tank.position.set(0,2.25,1.5);g.add(tank);
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(3.25,.25,4.5),serviceYellow);stripe.position.set(0,2.3,1.5);g.add(stripe);
+ }else if(type===1){
+  const box=new THREE.Mesh(new THREE.BoxGeometry(3.1,3.3,3.7),serviceWhite);box.position.set(0,3.15,1.55);g.add(box);
+  const lift=new THREE.Mesh(new THREE.BoxGeometry(3.3,.22,4.5),serviceYellow);lift.position.set(0,4.9,1.6);g.add(lift);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.18,2.2,.18),serviceBlue);arm.position.set(1.2,3.9,2.8);arm.rotation.x=-.3;g.add(arm);
+ }else if(type===2){
+  const tug=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.5,3.6),serviceYellow);tug.position.set(0,1.9,1.7);g.add(tug);
+  for(let n=0;n<3;n++){const cart=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.1,2.8),serviceWhite);cart.position.set(0,1.2,5+n*3.1);g.add(cart);for(const xx of [-.9,.9]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,10),rubber);w.rotation.z=Math.PI/2;w.position.set(xx,.55,5+n*3.1);g.add(w)}}
+ }else{
+  const stairs=new THREE.Group();
+  for(let n=0;n<7;n++){const step=new THREE.Mesh(new THREE.BoxGeometry(2.4,.22,1.15),serviceBlue);step.position.set(0,1.4+n*.45,1+n*.48);stairs.add(step)}
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,3.1,.12),serviceYellow);rail.position.set(-1.25,2.8,2.5);stairs.add(rail);g.add(stairs);
+ }
+ const beacon=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),new THREE.MeshStandardMaterial({color:0xff9b37,emissive:0xd65c12,emissiveIntensity:1.8}));beacon.position.set(0,3.8,-1.4);g.add(beacon);
+ return g;
+}
+for(let i=0;i<8;i++)serviceVehicle(275+(i%3)*20,-130+i*48,i%4);
 // Apron floodlight masts
 for(const x of [180,360,560,740])for(const z of [-260,430]){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,34,8),new THREE.MeshStandardMaterial({color:0x737d7e}));pole.position.set(x,17,z);airport.add(pole);
