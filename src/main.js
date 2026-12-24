@@ -8,10 +8,10 @@ document.querySelector('#app').innerHTML = `
  <div class="panel"><div class="panel-title"><span>VISTA EXTERIOR · BARCELONA-EL PRAT</span><span>LEBL / PISTA 24L · ESCENARIO</span></div><div id="scene"><div class="scene-tag" id="viewtag">CÁMARA 01 · VISTA TORRE</div></div></div>
  <div class="panel" style="margin-top:14px"><div class="panel-title"><span>CABINA DE VUELO · INSTRUMENTOS PRINCIPALES</span><span>DATOS DEL SIMULADOR</span></div>
   <div class="instruments">
-   <div class="instrument"><h3>VELOCIDAD INDICADA</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">KTS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">OBJETIVO / VLS / VAPP · INDICACIÓN DE PRÁCTICA</div></div>
+   <div class="instrument"><h3>VELOCIDAD INDICADA</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">NUDOS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">OBJETIVO / VLS / VAPP · INDICACIÓN DE PRÁCTICA</div></div>
    <div class="instrument"><h3>ALTITUD</h3><div class="readout"><span class="big" id="alt">0</span><span class="unit">FT</span></div><div class="scale"><i id="altbar"></i></div><div class="unit" style="margin-top:9px">BARO 1013 HPA · AJUSTE QNH DE DEMOSTRACIÓN</div></div>
-   <div class="instrument"><h3>VELOCIDAD VERTICAL</h3><div class="readout"><span class="big" id="vs">0</span><span class="unit">FT/MIN</span></div><div class="unit" style="margin-top:12px">ACTITUD DE CABECEO / TRAYECTORIA</div></div>
-   <div class="instrument"><h3>RUMBO</h3><div class="readout"><span class="big" id="hdg">240</span><span class="unit">DEG</span></div><div class="unit" style="margin-top:12px">RUMBO MAGNÉTICO · DERROTA</div></div>
+   <div class="instrument"><h3>VELOCIDAD VERTICAL</h3><div class="readout"><span class="big" id="vs">0</span><span class="unit">PIES/MIN</span></div><div class="unit" style="margin-top:12px">ACTITUD DE CABECEO / TRAYECTORIA</div></div>
+   <div class="instrument"><h3>RUMBO</h3><div class="readout"><span class="big" id="hdg">240</span><span class="unit">°</span></div><div class="unit" style="margin-top:12px">RUMBO MAGNÉTICO · DERROTA</div></div>
   </div>
   <div class="smallgrid"><div class="metric"><label>FASE DE VUELO</label><strong id="phase">ESTACIONADO</strong></div><div class="metric"><label>EMPUJE</label><strong id="thrust">0%</strong></div><div class="metric"><label>FLAPS</label><strong id="flapread">0</strong></div></div>
  </div>
@@ -23,7 +23,7 @@ document.querySelector('#app').innerHTML = `
   <div class="row"><label for="bank">ALABEO / ALERÓN</label><span class="value" id="bankval">0°</span></div><input id="bank" type="range" min="-30" max="30" value="0">
   <div class="row"><label for="rudder">TIMÓN DE DIRECCIÓN / GUIÑADA</label><span class="value" id="rudderval">0°</span></div><input id="rudder" type="range" min="-15" max="15" value="0">
   <div class="row"><label for="flaps">FLAPS</label><span class="value" id="flapsval">0</span></div><select id="flaps" style="width:100%"><option value="0">0 · REPLEGADOS</option><option value="1">1 · CONFIGURACIÓN 1</option><option value="2">2 · CONFIGURACIÓN 2</option><option value="3">3 · CONFIGURACIÓN 3</option><option value="4">LLENO</option></select>
-  <div class="toggles"><div class="toggle">Tren de aterrizaje <button id="gear">ABAJO</button></div><div class="toggle">Freno de estacionamiento <button id="brake">SET</button></div></div>
+  <div class="toggles"><div class="toggle">Tren de aterrizaje <button id="gear">ABAJO</button></div><div class="toggle">Freno de estacionamiento <button id="brake">ACTIVADO</button></div></div>
   <div class="actions"><button class="primary" id="start">INICIAR VUELO</button><button id="pause">PAUSAR</button><button id="reset" class="danger">REINICIAR ESCENARIO</button><button id="camera">CAMBIAR CÁMARA</button></div>
   <div class="keyboard-help"><strong>ATAJOS DE TECLADO</strong><span>W / S · Cabeceo</span><span>A / D · Alabeo</span><span>Q / E · Guiñada</span><span>↑ / ↓ · Aumentar o reducir empuje</span><span>ESPACIO · Pausar / reanudar</span></div>
  </div></div>
