@@ -53,7 +53,7 @@ document.querySelector('#app').innerHTML = `
  </div>
 </aside>
 </main>
-<footer>Prototipo educativo no certificado. No usar para entrenamiento real, navegación ni decisiones operacionales. Cartografía AMB · imagen aérea Esri World Imagery. Modelo de cabina: FlightGear A320-family, GPL-2.0; conversión 3D de radebit/flight-simulator. Sin afiliación ni respaldo de Airbus.</footer>
+<footer>Prototipo educativo no certificado. No usar para entrenamiento real, navegación ni decisiones operacionales. Ortofoto oficial ICGC/IGN · cartografía AMB. Modelo de cabina: FlightGear A320-family, GPL-2.0; conversión 3D de radebit/flight-simulator. Sin afiliación ni respaldo de Airbus.</footer>
 `;
 
 const mount = document.getElementById('scene');
@@ -448,7 +448,7 @@ for(let i=0;i<18;i++){const h=140+cityRand()*190;const hill=new THREE.Mesh(new T
 ground.visible=false;
 sea.visible=false;
 cityGround.visible=false;
-city.visible=true;
+city.visible=false;
 airport.visible=true;
 const officialMapGroup=new THREE.Group();
 scene.add(officialMapGroup);
@@ -457,8 +457,8 @@ const mapTileSize=40075016.68557849/Math.pow(2,mapZoom)*Math.cos(41.2971*Math.PI
 const airportTileX=(2.0785+180)/360*Math.pow(2,mapZoom);
 const airportLatRad=41.2971*Math.PI/180;
 const airportTileY=(1-Math.asinh(Math.tan(airportLatRad))/Math.PI)/2*Math.pow(2,mapZoom);
-const mapMinX=Math.floor(airportTileX)-6,mapMaxX=mapMinX+12;
-const mapMinY=Math.floor(airportTileY)-7,mapMaxY=mapMinY+6;
+const mapMinX=Math.floor(airportTileX)-7,mapMaxX=mapMinX+14;
+const mapMinY=Math.floor(airportTileY)-5,mapMaxY=mapMinY+10;
 const mapCanvas=document.createElement('canvas');
 mapCanvas.width=(mapMaxX-mapMinX+1)*256;
 mapCanvas.height=(mapMaxY-mapMinY+1)*256;
@@ -496,23 +496,56 @@ function loadOfficialMapTiles(){
 }
 loadOfficialMapTiles();
 
-// High-resolution satellite imagery overlay aligned to the AMB Web Mercator tile grid.
+// ORTOFOTO OFICIAL: ICGC Base Map WMS "orto".
+// En Cataluña usa Ortofoto Territorial ICGC; en el resto de España, PNOA/IGN.
+// Se solicita en la misma cuadrícula Web Mercator de la cartografía AMB.
 const airportPhotoCanvas=document.createElement('canvas');
 airportPhotoCanvas.width=mapCanvas.width;airportPhotoCanvas.height=mapCanvas.height;
 const airportPhotoCtx=airportPhotoCanvas.getContext('2d');
 airportPhotoCtx.fillStyle='#777b70';airportPhotoCtx.fillRect(0,0,airportPhotoCanvas.width,airportPhotoCanvas.height);
-const airportPhotoTexture=new THREE.CanvasTexture(airportPhotoCanvas);airportPhotoTexture.colorSpace=THREE.SRGBColorSpace;
+const airportPhotoTexture=new THREE.CanvasTexture(airportPhotoCanvas);
+airportPhotoTexture.colorSpace=THREE.SRGBColorSpace;
 airportPhotoTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-const airportPhotoMesh=new THREE.Mesh(new THREE.PlaneGeometry((mapMaxX-mapMinX+1)*mapTileSize,(mapMaxY-mapMinY+1)*mapTileSize),new THREE.MeshBasicMaterial({map:airportPhotoTexture,side:THREE.DoubleSide}));
-airportPhotoMesh.rotation.x=-Math.PI/2;airportPhotoMesh.position.copy(officialMapMesh.position);airportPhotoMesh.position.y=-1.405;officialMapGroup.add(airportPhotoMesh);
+const airportPhotoMesh=new THREE.Mesh(
+ new THREE.PlaneGeometry((mapMaxX-mapMinX+1)*mapTileSize,(mapMaxY-mapMinY+1)*mapTileSize),
+ new THREE.MeshBasicMaterial({map:airportPhotoTexture,side:THREE.DoubleSide})
+);
+airportPhotoMesh.rotation.x=-Math.PI/2;
+airportPhotoMesh.position.copy(officialMapMesh.position);
+airportPhotoMesh.position.y=-1.405;
+officialMapGroup.add(airportPhotoMesh);
 let photoLoaded=0,photoFailed=0;
+const webMercatorWorld=20037508.342789244;
+const webMercatorTile=40075016.68557849/Math.pow(2,mapZoom);
 for(let tx=mapMinX;tx<=mapMaxX;tx++)for(let ty=mapMinY;ty<=mapMaxY;ty++){
- const photoTile=new Image();photoTile.crossOrigin='anonymous';
- photoTile.onload=()=>{airportPhotoCtx.drawImage(photoTile,(tx-mapMinX)*256,(ty-mapMinY)*256,256,256);photoLoaded++;airportPhotoTexture.needsUpdate=true;if(photoLoaded===mapTileCount){const st=$('status');if(st)st.textContent='● IMAGEN AÉREA + CARTOGRAFÍA AMB · LEBL'}};
- photoTile.onerror=()=>{photoFailed++;if(photoLoaded+photoFailed===mapTileCount&&photoLoaded===0)airportPhotoMesh.visible=false};
- photoTile.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+mapZoom+'/'+ty+'/'+tx;
+ const left=tx*webMercatorTile-webMercatorWorld;
+ const right=left+webMercatorTile;
+ const top=webMercatorWorld-ty*webMercatorTile;
+ const bottom=top-webMercatorTile;
+ const bbox=[left,bottom,right,top].join(',');
+ const params=new URLSearchParams({
+  SERVICE:'WMS',VERSION:'1.1.1',REQUEST:'GetMap',LAYERS:'orto',STYLES:'',
+  SRS:'EPSG:3857',BBOX:bbox,WIDTH:'256',HEIGHT:'256',FORMAT:'image/jpeg',
+  TRANSPARENT:'FALSE'
+ });
+ const photoTile=new Image();
+ photoTile.crossOrigin='anonymous';
+ photoTile.onload=()=>{
+  airportPhotoCtx.drawImage(photoTile,(tx-mapMinX)*256,(ty-mapMinY)*256,256,256);
+  photoLoaded++;airportPhotoTexture.needsUpdate=true;
+  const st=$('status');
+  if(st&&photoLoaded===mapTileCount)st.textContent='● ORTOFOTO OFICIAL ICGC / IGN · LEBL';
+ };
+ photoTile.onerror=()=>{
+  photoFailed++;
+  const st=$('status');
+  if(st&&photoLoaded+photoFailed===mapTileCount&&photoLoaded===0)st.textContent='● ORTOFOTO NO DISPONIBLE · CARTOGRAFÍA AMB';
+  if(photoLoaded+photoFailed===mapTileCount&&photoLoaded===0)airportPhotoMesh.visible=false;
+ };
+ photoTile.src='https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wms?'+params.toString();
 }
 
+// Attribution: ICGC (CC BY 4.0) and source imagery providers as specified by ICGC.
 // Soft volumetric-looking cloud banks
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
 for(let i=0;i<34;i++){const cloud=new THREE.Group();const cx=-1800+Math.random()*3600,cz=-2600+Math.random()*1800,cy=430+Math.random()*260;for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(45+Math.random()*38,12,8),cloudMat);puff.scale.set(1.7,.55,1);puff.position.set((j-2)*52,Math.random()*16,Math.random()*24);cloud.add(puff)}cloud.position.set(cx,cy,cz);scene.add(cloud)}
