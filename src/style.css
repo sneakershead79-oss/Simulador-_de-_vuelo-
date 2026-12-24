@@ -34,3 +34,13 @@ footer{max-width:1440px;margin:0 auto;padding:0 18px 22px;color:#708695;font-siz
 .keyboard-help strong{grid-column:1/-1;color:#70dcca;font-size:10px;letter-spacing:.1em;margin-bottom:2px}
 .keyboard-help span{line-height:1.45}
 @media(max-width:520px){.keyboard-help{grid-template-columns:1fr}#scene{height:360px}.panel-title{font-size:10px;letter-spacing:.06em}.brand{font-size:14px}.sub{font-size:9px}.status{font-size:10px;padding:6px 8px}}
+
+.easy-mode{margin-top:16px;padding:13px;background:linear-gradient(145deg,#102c35,#0b1c28);border:1px solid #2b766d;border-radius:10px}
+.easy-heading{display:flex;flex-direction:column;gap:5px}
+.easy-heading strong{font-size:11px;letter-spacing:.08em;color:#8ce8d7}
+.easy-heading span,.easy-hint{font:10px 'DM Mono';color:#9bb2bf}
+.easy-mode p{font-size:11px;line-height:1.55;color:#c4d5dd;margin:10px 0}
+.easy-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.easy-actions button{font-size:10px;padding:10px 7px}
+.easy-hint{line-height:1.5;margin-top:9px}
+@media(max-width:520px){.easy-actions{grid-template-columns:1fr}.easy-mode{padding:11px}}
