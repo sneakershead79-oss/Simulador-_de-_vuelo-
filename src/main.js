@@ -6,7 +6,7 @@ document.querySelector('#app').innerHTML = `
 <header><div><div class="brand">BCN<span>FLIGHT</span> LAB</div><div class="sub">A320 · SIMULADOR EDUCATIVO</div></div><div class="status" id="status">● ESTACIONADO · LEBL</div></header>
 <main>
 <section>
- <div class="panel"><div class="panel-title"><span>VISTA 3D · CABINA AIRBUS A320</span><span>LEBL · BARCELONA-EL PRAT</span></div><div id="scene"><div class="scene-tag" id="viewtag">PUESTO DE PILOTAJE · CAPITÁN</div><div class="scene-loading" id="modelstatus">PREPARANDO CABINA 3D A320…</div></div></div>
+ <div class="panel"><div class="panel-title"><span>VISTA 3D · CABINA AIRBUS A320</span><span>LEBL · BARCELONA-EL PRAT</span></div><div id="scene"><div class="scene-tag" id="viewtag">PUESTO DE PILOTAJE · CAPITÁN</div><div class="camera-picker"><label for="cameraSelect">CÁMARA</label><select id="cameraSelect" aria-label="Seleccionar cámara"><optgroup label="CABINA"><option value="0">Comandante</option><option value="1">Panel principal</option><option value="2">Overhead</option><option value="3">Pedestal</option><option value="4">MCDU</option><option value="5">Copiloto</option></optgroup><optgroup label="EXTERIOR · VIDEOJUEGO"><option value="6">Seguimiento trasero</option><option value="7">Órbita libre 360°</option><option value="8">Frontal del avión</option><option value="9">Vista lateral</option><option value="10">Vista superior</option><option value="11">Cinemática diagonal</option></optgroup></select><div class="camera-tip" id="cameraTip">Selecciona una perspectiva</div></div><div class="scene-loading" id="modelstatus">PREPARANDO CABINA 3D A320…</div></div></div>
  <div class="panel" style="margin-top:14px"><div class="panel-title"><span>CABINA DE VUELO · INSTRUMENTOS PRINCIPALES</span><span>DATOS DEL SIMULADOR</span></div>
   <div class="instruments">
    <div class="instrument"><h3>VELOCIDAD INDICADA</h3><div class="readout"><span class="big" id="ias">0</span><span class="unit">NUDOS</span></div><div class="scale"><i id="iasbar"></i></div><div class="unit" style="margin-top:9px">OBJETIVO / VLS / VAPP · INDICACIÓN DE PRÁCTICA</div></div>
@@ -812,8 +812,42 @@ $('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;if(m
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
 $('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,-THREE.MathUtils.degToRad(240),0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
 const cameraLabels=['CABINA · COMANDANTE','PANEL PRINCIPAL · PFD / ND','OVERHEAD · SISTEMAS','PEDESTAL · PALANCAS','MCDU · PLAN DE VUELO','CABINA · COPILOTO','AEROPUERTO · VISTA GENERAL','EXTERIOR · SEGUIMIENTO'];
-$('camera').onclick=()=>{cam=(cam+1)%cameraLabels.length;$('viewtag').textContent=cameraLabels[cam];cockpit.visible=cam<6&&!cockpitModelReady;cockpitModelGroup.visible=cam<6&&cockpitModelReady;exteriorParts.forEach(o=>o.visible=cam>=6)};
-$('camera').textContent='CAMBIAR VISTA · CABINA';
+const cameraNames=['CABINA · COMANDANTE','PANEL PRINCIPAL · PFD / ND','OVERHEAD · SISTEMAS','PEDESTAL · PALANCAS','MCDU · PLAN DE VUELO','CABINA · COPILOTO','EXTERIOR · SEGUIMIENTO TRASERO','EXTERIOR · ÓRBITA LIBRE 360°','EXTERIOR · FRONTAL','EXTERIOR · LATERAL','EXTERIOR · SUPERIOR','EXTERIOR · CINEMÁTICA'];
+const cameraTips=['Puesto del comandante','Instrumentos principales','Panel superior de sistemas','Palancas y consola central','Unidad MCDU','Puesto del copiloto','Cámara detrás del avión: mantiene el avión completo en pantalla','Arrastra para girar 360° · Pellizca o usa la rueda para zoom','Frente del avión mirando hacia la cabina','Perfil lateral del avión','Vista desde arriba','Ángulo diagonal cinematográfico'];
+let orbitYaw=.7,orbitPitch=.28,orbitDistance=105,orbitPointers=new Map(),orbitPinchStart=0;
+function selectCamera(index){
+ cam=THREE.MathUtils.clamp(Number(index),0,cameraNames.length-1);
+ $('cameraSelect').value=String(cam);
+ $('viewtag').textContent=cameraNames[cam];
+ $('cameraTip').textContent=cameraTips[cam];
+ const inCockpit=cam<6;
+ cockpit.visible=inCockpit&&!cockpitModelReady;
+ cockpitModelGroup.visible=inCockpit&&cockpitModelReady;
+ exteriorParts.forEach(o=>o.visible=!inCockpit&&!aircraftModelReady);
+ aircraftModelGroup.visible=!inCockpit&&aircraftModelReady;
+ $('camera').textContent='CAMBIAR CÁMARA';
+}
+$('cameraSelect').addEventListener('change',e=>selectCamera(e.target.value));
+$('camera').onclick=()=>selectCamera((cam+1)%cameraNames.length);
+$('camera').textContent='CAMBIAR CÁMARA';
+// Orbit controls for the free external camera: mouse drag, touch drag, pinch and wheel.
+const canvas=renderer.domElement;
+canvas.style.touchAction='none';
+canvas.addEventListener('pointerdown',e=>{
+ if(cam!==7)return;
+ canvas.setPointerCapture(e.pointerId);orbitPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(orbitPointers.size===2){const p=[...orbitPointers.values()];orbitPinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(cam!==7||!orbitPointers.has(e.pointerId))return;
+ const prev=orbitPointers.get(e.pointerId),dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+ orbitPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(orbitPointers.size===1){orbitYaw-=dx*.006;orbitPitch=THREE.MathUtils.clamp(orbitPitch+dy*.005,-.12,1.25)}
+ else if(orbitPointers.size===2){const p=[...orbitPointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(orbitPinchStart>0)orbitDistance=THREE.MathUtils.clamp(orbitDistance*orbitPinchStart/d,48,260);orbitPinchStart=d}
+});
+function releaseOrbitPointer(e){orbitPointers.delete(e.pointerId);if(orbitPointers.size<2)orbitPinchStart=0}
+canvas.addEventListener('pointerup',releaseOrbitPointer);canvas.addEventListener('pointercancel',releaseOrbitPointer);
+canvas.addEventListener('wheel',e=>{if(cam!==7)return;e.preventDefault();orbitDistance=THREE.MathUtils.clamp(orbitDistance+e.deltaY*.09,48,260)},{passive:false});
 
 async function enableMotion(){
  if(!('DeviceOrientationEvent' in window)){ $('motionstatus').textContent='Este dispositivo no ofrece sensor de inclinación'; return; }
@@ -895,12 +929,32 @@ function animate(){
   camera.fov=cockpitModelReady?v.f:72;camera.updateProjectionMatrix();camera.position.lerp(cp,.16);
   const up=plane.localToWorld(new THREE.Vector3(0,1,0)).sub(plane.position).normalize();camera.up.lerp(up,.16);camera.lookAt(ct);
  }else{
-  camera.fov=62;camera.updateProjectionMatrix();
-  if(cam===6){const overview=new THREE.Vector3(0,120,-100);camera.position.lerp(overview,.035);camera.lookAt(plane.position)}
-  else{const behind=new THREE.Vector3(0,55,155);behind.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.position.lerp(behind,.08);const ahead=new THREE.Vector3(0,4,-90);ahead.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.lookAt(ahead)}
+  // Exterior game cameras are attached to the aircraft, so they follow every turn and manoeuvre.
+  const target=plane.localToWorld(new THREE.Vector3(0,2,0));
+  const presets={
+   6:{p:[0,24,88],f:48},       // rear chase: entire aircraft
+   8:{p:[0,15,-78],f:52},      // nose-on
+   9:{p:[78,13,0],f:50},       // side profile
+   10:{p:[0,145,5],f:48},      // top-down
+   11:{p:[-58,38,72],f:48}     // cinematic quarter
+  };
+  let desired;
+  if(cam===7){
+   const horizontal=Math.cos(orbitPitch)*orbitDistance;
+   desired=plane.localToWorld(new THREE.Vector3(Math.sin(orbitYaw)*horizontal,Math.sin(orbitPitch)*orbitDistance,Math.cos(orbitYaw)*horizontal));
+   camera.fov=48;
+  }else{
+   const preset=presets[cam]||presets[6];
+   desired=plane.localToWorld(new THREE.Vector3(...preset.p));
+   camera.fov=preset.f;
+  }
+  camera.updateProjectionMatrix();
+  camera.position.lerp(desired,cam===7?.22:.09);
+  camera.up.set(0,1,0);
+  camera.lookAt(target);
  }
  renderer.render(scene,camera);updateUI();
 }
 const clock=new THREE.Clock();
 window.addEventListener('resize',()=>{camera.aspect=mount.clientWidth/mount.clientHeight;camera.updateProjectionMatrix();renderer.setSize(mount.clientWidth,mount.clientHeight)});
-cockpit.visible=true;cockpitModelGroup.visible=false;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CABINA · COMANDANTE';camera.fov=76;camera.updateProjectionMatrix();updateUI();animate();
+cockpit.visible=true;cockpitModelGroup.visible=false;exteriorParts.forEach(o=>o.visible=false);aircraftModelGroup.visible=false;selectCamera(0);camera.fov=76;camera.updateProjectionMatrix();updateUI();animate();
