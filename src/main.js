@@ -307,7 +307,7 @@ function updateUI(){
 for(const id of ['throttle','pitch','bank','rudder','flaps'])$(id).addEventListener('input',()=>{$(id+'val')&&($(id+'val').textContent=$(id).value+(id==='throttle'?'%':id==='pitch'||id==='bank'||id==='rudder'?'°':''));});
 $('gear').onclick=()=>{gearDown=!gearDown;$('gear').textContent=gearDown?'ABAJO':'ARRIBA'};
 $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'ACTIVADO':'LIBERADO'};
-$('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;$('brake').textContent='LIBERADO';updateUI()};
+$('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;if(motionEnabled&&Number($('throttle').value)<5){$('throttle').value=62;$('throttle').dispatchEvent(new Event('input'))}$('brake').textContent='LIBERADO';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
 $('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,-THREE.MathUtils.degToRad(240),0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
 $('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CÁMARA 01 · CABINA (3.ª PERSONA)','CÁMARA 02 · VISTA GENERAL DEL AEROPUERTO','CÁMARA 03 · SEGUIMIENTO EXTERIOR'][cam];cockpit.visible=cam===0;exteriorParts.forEach(o=>o.visible=cam!==0)};
