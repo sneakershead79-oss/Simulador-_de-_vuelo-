@@ -212,29 +212,37 @@ const cityBlocks=new THREE.Group();city.add(cityBlocks);
 let seed=314159;
 function cityRand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function cityBox(parent,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-// Urban grid south of the airport, with Barcelona-style chamfered Eixample blocks.
+// Instanced architecture keeps the dense city smooth on phones.
+const buildingGeo=new THREE.BoxGeometry(1,1,1), roofGeo=new THREE.BoxGeometry(1,1,1), serviceGeo=new THREE.BoxGeometry(1,1,1);
+const buildingInstances=facadeMats.map(mat=>{const m=new THREE.InstancedMesh(buildingGeo,windowFacade.clone(),900);m.castShadow=true;m.receiveShadow=true;cityBlocks.add(m);return {mesh:m,material:mat,count:0}});
+const roofInstances=new THREE.InstancedMesh(roofGeo,blockRoofMat,900);cityBlocks.add(roofInstances);
+const serviceInstances=new THREE.InstancedMesh(serviceGeo,blockRoofMat,1800);cityBlocks.add(serviceInstances);
+const parkInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),parkMat,120);cityBlocks.add(parkInstances);
+const treeInstances=new THREE.InstancedMesh(new THREE.SphereGeometry(1,7,6),new THREE.MeshStandardMaterial({color:0x47754c,roughness:1}),1200);cityBlocks.add(treeInstances);
+const dummy=new THREE.Object3D();
+let roofCount=0,serviceCount=0,parkCount=0,treeCount=0;
 for(let gx=-3000;gx<=3000;gx+=190){
  for(let gz=1850;gz<=5550;gz+=175){
   const r=cityRand();
   if(r<.13){
-   const park=cityBox(cityBlocks,150,.8,132,gx,-.85,gz,parkMat);
-   for(let t=0;t<10;t++){const tx=gx+(cityRand()-.5)*118,tz=gz+(cityRand()-.5)*100;const trunk=cityBox(cityBlocks,1.8,5,1.8,tx,1.8,tz,new THREE.MeshStandardMaterial({color:0x66513b}));const crown=new THREE.Mesh(new THREE.SphereGeometry(4+cityRand()*2,7,6),new THREE.MeshStandardMaterial({color:0x3f7047,roughness:1}));crown.position.set(tx,6,tz);cityBlocks.add(crown)}
+   dummy.position.set(gx,-.85,gz);dummy.scale.set(150,.8,132);dummy.updateMatrix();parkInstances.setMatrixAt(parkCount++,dummy.matrix);
+   for(let t=0;t<10;t++){const tx=gx+(cityRand()-.5)*118,tz=gz+(cityRand()-.5)*100;dummy.position.set(tx,6,tz);dummy.scale.setScalar(4+cityRand()*2);dummy.updateMatrix();treeInstances.setMatrixAt(treeCount++,dummy.matrix)}
    continue;
   }
-  const floors=3+Math.floor(cityRand()*9),height=floors*3.1+2;
-  const w=112+cityRand()*18,d=96+cityRand()*20;
-  const mat=facadeMats[Math.floor(cityRand()*facadeMats.length)];
-  const buildingMesh=cityBox(cityBlocks,w,height,d,gx,height/2-1,gz,mat);
-  buildingMesh.material=windowFacade.clone();buildingMesh.material.color.copy(mat.color);
-  const roof=cityBox(cityBlocks,w+2,1.2,d+2,gx,height-.5,gz,blockRoofMat);
-  // Rooftop service rooms, water tanks and solar panels add a recognisable Mediterranean roofline.
+  const floors=3+Math.floor(cityRand()*9),height=floors*3.1+2,w=112+cityRand()*18,d=96+cityRand()*20;
+  const type=Math.floor(cityRand()*buildingInstances.length),entry=buildingInstances[type],idx=entry.count++;
+  dummy.position.set(gx,height/2-1,gz);dummy.scale.set(w,height,d);dummy.updateMatrix();entry.mesh.setMatrixAt(idx,dummy.matrix);
+  entry.mesh.setColorAt(idx,entry.material.color);
+  dummy.position.set(gx,height-.5,gz);dummy.scale.set(w+2,1.2,d+2);dummy.updateMatrix();roofInstances.setMatrixAt(roofCount++,dummy.matrix);
   for(let k=0;k<2;k++){
    const rx=gx+(cityRand()-.5)*65,rz=gz+(cityRand()-.5)*55;
-   cityBox(cityBlocks,10+cityRand()*8,2+cityRand()*3,9,rx,height+1.5,rz,blockRoofMat);
+   dummy.position.set(rx,height+1.5,rz);dummy.scale.set(10+cityRand()*8,2+cityRand()*3,9);dummy.updateMatrix();serviceInstances.setMatrixAt(serviceCount++,dummy.matrix);
   }
-  if(cityRand()>.55)cityBox(cityBlocks,22,1,18,gx+25,height+1,gz-20,new THREE.MeshStandardMaterial({color:0x344c50,metalness:.2,roughness:.65}));
  }
 }
+for(const entry of buildingInstances)entry.mesh.count=entry.count;
+roofInstances.count=roofCount;serviceInstances.count=serviceCount;parkInstances.count=parkCount;treeInstances.count=treeCount;
+for(const mesh of [roofInstances,serviceInstances,parkInstances,treeInstances,...buildingInstances.map(e=>e.mesh)])mesh.instanceMatrix.needsUpdate=true;
 // Streets, sidewalks and broad avenues form a legible urban plan.
 for(let x=-3100;x<=3100;x+=190){
  cityBox(cityBlocks,12,.18,3800,x,-.92,3700,cityRoadMat);
@@ -245,7 +253,7 @@ for(let z=1750;z<=5600;z+=175)cityBox(cityBlocks,6400,.18,10,0,-.92,z,cityRoadMa
 for(const [x,z,w,d] of [[-900,3450,90,3900],[1050,3650,125,3900],[2300,3800,110,3500]]){
  cityBox(cityBlocks,w,.24,d,x,-.8,z,avenueMat);
  for(let side of [-1,1])for(let n=-1700;n<1700;n+=90){
-  const tree=new THREE.Mesh(new THREE.SphereGeometry(5,8,7),new THREE.MeshStandardMaterial({color:0x47754c,roughness:1}));
+  const tree=new THREE.Mesh(new THREE.SphereGeometry(5,7,6),new THREE.MeshStandardMaterial({color:0x47754c,roughness:1}));
   tree.position.set(x+side*(w/2+13),5,z+n);cityBlocks.add(tree);
  }
 }
