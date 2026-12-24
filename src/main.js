@@ -106,19 +106,27 @@ function makeRunway(x,z,length,width,yaw,labelA,labelB){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;airport.add(g);
  const shoulder=new THREE.Mesh(new THREE.BoxGeometry(width+14,.5,length+24),shoulderMat);shoulder.position.y=-.45;g.add(shoulder);
  const r=new THREE.Mesh(new THREE.BoxGeometry(width,.55,length),asphaltMat);r.position.y=-.12;r.receiveShadow=true;g.add(r);
- flatMark(g,1.3,length-30, -width/2+3,0,markingMat,.2);flatMark(g,1.3,length-30,width/2-3,0,markingMat,.2);
- for(let zz=-length/2+70;zz<length/2-40;zz+=48)flatMark(g,1.2,22,0,zz,markingMat,.22);
- for(const sign of [-1,1]){
-  const endZ=sign*(length/2-55);
-  for(let n=0;n<12;n++)flatMark(g,1.5,18,-width/2+8+n*3.1,endZ,markingMat,.23);
-  for(const off of [-13,13])flatMark(g,7,45,off,sign*(length/2-190),markingMat,.23);
-  for(let row=0;row<3;row++)for(let col=0;col<2;col++)flatMark(g,2,18,-width/2+13+col*5,sign*(length/2-270-row*42),markingMat,.23);
-  runwayLabel(g,sign>0?labelB:labelA,0,sign*(length/2-35),sign>0?Math.PI:0);
- }
- for(let zz=-length/2+30;zz<=length/2-30;zz+=55)for(const xx of [-width/2-3,width/2+3]){
-  const l=new THREE.Mesh(new THREE.BoxGeometry(1.3,.6,1.3),lightMat);l.position.set(xx,.1,zz);g.add(l);
- }
- return g;
+ // Runway edge lines and broken centreline.
+  flatMark(g,1.35,length-30,-width/2+3,0,markingMat,.2);flatMark(g,1.35,length-30,width/2-3,0,markingMat,.2);
+  for(let zz=-length/2+75;zz<length/2-65;zz+=30)flatMark(g,.9,18,0,zz,markingMat,.22);
+  for(const sign of [-1,1]){
+   const endZ=sign*(length/2-48);
+   for(let n=0;n<Math.max(8,Math.floor(width/3.2));n++)flatMark(g,1.65,18,-width/2+5+n*3.15,endZ,markingMat,.23);
+   for(const off of [-13,13])flatMark(g,7,48,off,sign*(length/2-310),markingMat,.23);
+   for(let row=0;row<5;row++){const distance=length/2-430-row*150;if(distance>80)for(const side of [-1,1])for(let bar=0;bar<Math.max(1,Math.floor((width-18)/13));bar++)flatMark(g,1.6,18,side*(14+bar*3.2),sign*distance,markingMat,.23)}
+   flatMark(g,width-12,1.8,-width/2+6,sign*(length/2-20),markingMat,.23);
+   runwayLabel(g,sign>0?labelB:labelA,0,sign*(length/2-32),sign>0?Math.PI:0);
+  }
+  for(let zz=-length/2+24;zz<=length/2-24;zz+=30)for(const xx of [-width/2-3,width/2+3]){
+   const l=new THREE.Mesh(new THREE.BoxGeometry(1.15,.55,1.15),lightMat);l.position.set(xx,.12,zz);g.add(l);
+  }
+  const thresholdGreen=new THREE.MeshStandardMaterial({color:0x61e7a5,emissive:0x27bd7a,emissiveIntensity:1.8});
+  const runwayRed=new THREE.MeshStandardMaterial({color:0xff5d56,emissive:0xc92520,emissiveIntensity:1.5});
+  for(const sign of [-1,1])for(let i=0;i<8;i++){
+   const green=new THREE.Mesh(new THREE.BoxGeometry(1.2,.65,1.2),thresholdGreen);green.position.set(-width/2+5+i*(width-10)/7,.16,sign*(length/2-8));g.add(green);
+   const red=new THREE.Mesh(new THREE.BoxGeometry(1.2,.65,1.2),runwayRed);red.position.set(-width/2+5+i*(width-10)/7,.16,-sign*(length/2-8));g.add(red);
+  }
+  return g;
 }
 // LEBL: pistas colocadas con coordenadas WGS84 y dimensiones publicadas por ENAIRE AIP AD 2-LEBL.
 // Sistema local ENU: X=Este, Z=Norte. Referencia del escenario: ARP 41°17'49"N 002°04'42"E.
@@ -158,8 +166,29 @@ function taxiway(x,z,w,l,yaw=0){
  for(let zz=-l/2+25;zz<l/2-15;zz+=28)flatMark(g,.35,18,0,zz,yellowMat,-.24);
  return g;
 }
-taxiway(100,0,28,1850);taxiway(-300,0,26,1700);taxiway(250,-360,30,620);
-taxiway(250,320,30,650);
+// Parallel taxiway spines aligned with the runway axes.
+taxiway(505,190,25,2900,THREE.MathUtils.degToRad(65.5));
+taxiway(785,-1050,24,2350,THREE.MathUtils.degToRad(65.5));
+taxiway(1090,160,22,2250,THREE.MathUtils.degToRad(18.9));
+// Curved high-speed exits and connectors, with continuous yellow guidance lines.
+function taxiwayCurve(points,width=22){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],-.19,p[1])));
+ const samples=curve.getPoints(Math.max(24,points.length*12)),verts=[],indices=[];
+ for(let i=0;i<samples.length;i++){
+  const tangent=curve.getTangent(i/(samples.length-1)).normalize(),normal=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();
+  const left=samples[i].clone().addScaledVector(normal,width/2),right=samples[i].clone().addScaledVector(normal,-width/2);
+  verts.push(left.x,left.y,left.z,right.x,right.y,right.z);
+  if(i<samples.length-1){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2)}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x555d5d,roughness:.98,side:THREE.DoubleSide}));mesh.receiveShadow=true;airport.add(mesh);
+ const lineGeo=new THREE.BufferGeometry().setFromPoints(samples.map(p=>new THREE.Vector3(p.x,.02,p.z)));
+ airport.add(new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xf0c94c})));
+}
+taxiwayCurve([[-340,-1620],[-250,-1450],[-90,-1260],[120,-1030],[310,-780],[430,-520],[500,-260],[520,-40],[610,160]],24);
+taxiwayCurve([[2100,950],[1930,780],[1750,620],[1530,460],[1310,320],[1080,180],[820,30],[600,-120]],24);
+taxiwayCurve([[1360,1360],[1300,1120],[1200,850],[1080,600],[1010,370],[960,150]],20);
+taxiwayCurve([[520,-120],[450,-340],[380,-580],[280,-800],[120,-1030]],18);
 function building(x,z,w,h,d,color=0xb9c2c2){
  const b=new THREE.Group();b.position.set(x,0,z);airport.add(b);
  const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.78}));shell.position.y=h/2-1;shell.castShadow=true;shell.receiveShadow=true;b.add(shell);
@@ -435,6 +464,23 @@ function loadOfficialMapTiles(){
  }
 }
 loadOfficialMapTiles();
+
+// High-resolution satellite imagery overlay aligned to the AMB Web Mercator tile grid.
+const airportPhotoCanvas=document.createElement('canvas');
+airportPhotoCanvas.width=mapCanvas.width;airportPhotoCanvas.height=mapCanvas.height;
+const airportPhotoCtx=airportPhotoCanvas.getContext('2d');
+airportPhotoCtx.fillStyle='#777b70';airportPhotoCtx.fillRect(0,0,airportPhotoCanvas.width,airportPhotoCanvas.height);
+const airportPhotoTexture=new THREE.CanvasTexture(airportPhotoCanvas);airportPhotoTexture.colorSpace=THREE.SRGBColorSpace;
+airportPhotoTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const airportPhotoMesh=new THREE.Mesh(new THREE.PlaneGeometry((mapMaxX-mapMinX+1)*mapTileSize,(mapMaxY-mapMinY+1)*mapTileSize),new THREE.MeshBasicMaterial({map:airportPhotoTexture,side:THREE.DoubleSide}));
+airportPhotoMesh.rotation.x=-Math.PI/2;airportPhotoMesh.position.copy(officialMapMesh.position);airportPhotoMesh.position.y=-1.405;officialMapGroup.add(airportPhotoMesh);
+let photoLoaded=0,photoFailed=0;
+for(let tx=mapMinX;tx<=mapMaxX;tx++)for(let ty=mapMinY;ty<=mapMaxY;ty++){
+ const photoTile=new Image();photoTile.crossOrigin='anonymous';
+ photoTile.onload=()=>{airportPhotoCtx.drawImage(photoTile,(tx-mapMinX)*256,(ty-mapMinY)*256,256,256);photoLoaded++;airportPhotoTexture.needsUpdate=true;if(photoLoaded===mapTileCount){const st=$('status');if(st)st.textContent='● IMAGEN AÉREA + CARTOGRAFÍA AMB · LEBL'}};
+ photoTile.onerror=()=>{photoFailed++;if(photoLoaded+photoFailed===mapTileCount&&photoLoaded===0)airportPhotoMesh.visible=false};
+ photoTile.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+mapZoom+'/'+ty+'/'+tx;
+}
 
 // Soft volumetric-looking cloud banks
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});
