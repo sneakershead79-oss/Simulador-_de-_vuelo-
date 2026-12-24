@@ -437,7 +437,7 @@ cockpitLoader.load(cockpitAssetUrl,(gltf)=>{
  cockpitModelGroup.add(realCockpit);
  cockpitModelReady=true;
  cockpit.visible=false;
- cockpitModelGroup.visible=cam===0;
+ cockpitModelGroup.visible=cam<6;
  if(modelStatus){modelStatus.textContent='CABINA A320 DE ALTA FIDELIDAD · CARGADA';modelStatus.classList.add('loaded');}
 },(event)=>{
  if(modelStatus){
@@ -447,7 +447,7 @@ cockpitLoader.load(cockpitAssetUrl,(gltf)=>{
 },(error)=>{
  console.error('No se pudo cargar el modelo A320:',error);
  if(modelStatus){modelStatus.textContent='NO SE PUDO CARGAR EL MODELO 3D · VISTA ALTERNATIVA';modelStatus.classList.add('error');}
- cockpit.visible=cam===0;
+ cockpit.visible=cam<6;
  cockpitModelGroup.visible=false;
 });
 const cockpitDark=new THREE.MeshStandardMaterial({color:0x111a21,roughness:.72});
@@ -719,7 +719,8 @@ $('brake').onclick=()=>{brake=!brake;$('brake').textContent=brake?'ACTIVADO':'LI
 $('start').onclick=()=>{active=true;paused=false;phase='RODAJE';brake=false;if(motionEnabled&&Number($('throttle').value)<5){$('throttle').value=62;$('throttle').dispatchEvent(new Event('input'))}$('brake').textContent='LIBERADO';updateUI()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'REANUDAR':'PAUSAR'};
 $('reset').onclick=()=>{active=false;paused=false;speed=0;altitude=0;vertical=0;heading=240;phase='ESTACIONADO';brake=true;gearDown=true;plane.position.set(0,8,-850);plane.rotation.set(0,-THREE.MathUtils.degToRad(240),0);$('throttle').value=0;$('pitch').value=0;$('bank').value=0;$('rudder').value=0;$('gear').textContent='ABAJO';$('brake').textContent='ACTIVADO';updateUI()};
-$('camera').onclick=()=>{cam=(cam+1)%3;$('viewtag').textContent=['CABINA A320 · PERSPECTIVA DEL COMANDANTE','VISTA GENERAL · AEROPUERTO LEBL','VISTA EXTERIOR · SEGUIMIENTO'][cam];cockpit.visible=cam===0&&!cockpitModelReady;cockpitModelGroup.visible=cam===0&&cockpitModelReady;exteriorParts.forEach(o=>o.visible=cam!==0)};
+const cameraLabels=['CABINA · COMANDANTE','PANEL PRINCIPAL · PFD / ND','OVERHEAD · SISTEMAS','PEDESTAL · PALANCAS','MCDU · PLAN DE VUELO','CABINA · COPILOTO','AEROPUERTO · VISTA GENERAL','EXTERIOR · SEGUIMIENTO'];
+$('camera').onclick=()=>{cam=(cam+1)%cameraLabels.length;$('viewtag').textContent=cameraLabels[cam];cockpit.visible=cam<6&&!cockpitModelReady;cockpitModelGroup.visible=cam<6&&cockpitModelReady;exteriorParts.forEach(o=>o.visible=cam>=6)};
 $('camera').textContent='CAMBIAR VISTA · CABINA';
 
 async function enableMotion(){
@@ -782,20 +783,32 @@ function animate(){
   if(altitude>50)phase='EN VUELO';else if(speed>35)phase='CARRERA DE DESPEGUE';else phase='RODAJE';
  }
  keyboardControls();
- if(cam===0){
-  // Cámara a la altura de los ojos del comandante, basada en las coordenadas del modelo A320.
+ if(cam<6){
+  // Vistas basadas en los puestos y paneles del modelo A320 original.
+  const views=[
+   {p:[.24,.62,.52],t:[-.55,.30,.35],f:76},
+   {p:[.35,.38,.02],t:[-.53,.22,0],f:74},
+   {p:[.82,.10,0],t:[.35,1.07,0],f:76},
+   {p:[.36,.51,.11],t:[-.14,-.10,0],f:64},
+   {p:[-.08,.30,.185],t:[-.36,-.071,.185],f:42},
+   {p:[.24,.62,-.52],t:[-.55,.30,-.35],f:76}
+  ];
+  const v=views[cam];
   const cp=cockpitModelReady
-   ? cockpitModelGroup.localToWorld(new THREE.Vector3(.24,.62,.52))
+   ? cockpitModelGroup.localToWorld(new THREE.Vector3(...v.p))
    : plane.localToWorld(new THREE.Vector3(-2.7,6.05,.72));
   const ct=cockpitModelReady
-   ? cockpitModelGroup.localToWorld(new THREE.Vector3(-.55,.30,.35))
+   ? cockpitModelGroup.localToWorld(new THREE.Vector3(...v.t))
    : plane.localToWorld(new THREE.Vector3(-1.65,4.55,-14.8));
-  camera.fov=cockpitModelReady?76:72;camera.updateProjectionMatrix();camera.position.lerp(cp,.16);
+  camera.fov=cockpitModelReady?v.f:72;camera.updateProjectionMatrix();camera.position.lerp(cp,.16);
   const up=plane.localToWorld(new THREE.Vector3(0,1,0)).sub(plane.position).normalize();camera.up.lerp(up,.16);camera.lookAt(ct);
- }else{camera.fov=62;camera.updateProjectionMatrix();if(cam===1){const overview=new THREE.Vector3(0,120,-100);camera.position.lerp(overview,.035);camera.lookAt(plane.position)}
- else {const behind=new THREE.Vector3(0,55,155);behind.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.position.lerp(behind,.08);const ahead=new THREE.Vector3(0,4,-90);ahead.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.lookAt(ahead)}}
+ }else{
+  camera.fov=62;camera.updateProjectionMatrix();
+  if(cam===6){const overview=new THREE.Vector3(0,120,-100);camera.position.lerp(overview,.035);camera.lookAt(plane.position)}
+  else{const behind=new THREE.Vector3(0,55,155);behind.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.position.lerp(behind,.08);const ahead=new THREE.Vector3(0,4,-90);ahead.applyAxisAngle(new THREE.Vector3(0,1,0),plane.rotation.y).add(plane.position);camera.lookAt(ahead)}
+ }
  renderer.render(scene,camera);updateUI();
 }
 const clock=new THREE.Clock();
 window.addEventListener('resize',()=>{camera.aspect=mount.clientWidth/mount.clientHeight;camera.updateProjectionMatrix();renderer.setSize(mount.clientWidth,mount.clientHeight)});
-cockpit.visible=true;cockpitModelGroup.visible=false;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CABINA A320 · PERSPECTIVA DEL COMANDANTE';camera.fov=76;camera.updateProjectionMatrix();updateUI();animate();
+cockpit.visible=true;cockpitModelGroup.visible=false;exteriorParts.forEach(o=>o.visible=false);$('viewtag').textContent='CABINA · COMANDANTE';camera.fov=76;camera.updateProjectionMatrix();updateUI();animate();
