@@ -78,7 +78,11 @@ ground.rotation.x=-Math.PI/2;ground.position.y=-2;ground.receiveShadow=true;scen
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,3000),new THREE.MeshStandardMaterial({color:0x3b91ad,roughness:.35,metalness:.12}));
 sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.7,-3900);scene.add(sea);
 const airport=new THREE.Group();scene.add(airport);
-const asphaltMat=new THREE.MeshStandardMaterial({color:0x30383d,roughness:.95});
+const asphaltCanvas=document.createElement('canvas');asphaltCanvas.width=512;asphaltCanvas.height=512;
+const actx=asphaltCanvas.getContext('2d');actx.fillStyle='#30373b';actx.fillRect(0,0,512,512);
+for(let i=0;i<24000;i++){const n=35+Math.floor(Math.random()*28);actx.fillStyle='rgba('+n+','+(n+3)+','+(n+5)+',0.22)';actx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*2,1+Math.random()*2)}
+const asphaltTex=new THREE.CanvasTexture(asphaltCanvas);asphaltTex.wrapS=asphaltTex.wrapT=THREE.RepeatWrapping;asphaltTex.repeat.set(3,22);asphaltTex.colorSpace=THREE.SRGBColorSpace;
+const asphaltMat=new THREE.MeshStandardMaterial({map:asphaltTex,color:0xffffff,roughness:.96});
 const shoulderMat=new THREE.MeshStandardMaterial({color:0x777b78,roughness:1});
 const markingMat=new THREE.MeshBasicMaterial({color:0xf2f1e8});
 const yellowMat=new THREE.MeshBasicMaterial({color:0xf0c94c});
@@ -141,6 +145,23 @@ for(let i=0;i<9;i++){
  const bridge=new THREE.Mesh(new THREE.BoxGeometry(42,5,7),new THREE.MeshStandardMaterial({color:0xbfc8c7,metalness:.25,roughness:.6}));bridge.position.set(300,8,z);airport.add(bridge);
  const support=new THREE.Mesh(new THREE.BoxGeometry(5,8,5),new THREE.MeshStandardMaterial({color:0x899394}));support.position.set(318,4,z);airport.add(support);
 }
+// Parked narrow-body aircraft, ground-service vehicles and stand equipment.
+function parkedAircraft(x,z,yaw= Math.PI/2){
+ const g=new THREE.Group();g.position.set(x,1.5,z);g.rotation.y=yaw;airport.add(g);
+ const fusMat=new THREE.MeshStandardMaterial({color:0xe9ecec,metalness:.12,roughness:.55});
+ const navy=new THREE.MeshStandardMaterial({color:0x173b58,roughness:.6});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(1.65,1.65,36,18),fusMat);body.rotation.x=Math.PI/2;g.add(body);
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(1.62,16,10),fusMat);nose.scale.set(1,1,1.2);nose.position.z=-18;g.add(nose);
+ const wings=new THREE.Mesh(new THREE.BoxGeometry(42,.65,7),fusMat);wings.position.set(0,-.35,1);g.add(wings);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(15,.5,4),fusMat);tail.position.set(0,2,15);g.add(tail);
+ const fin=new THREE.Mesh(new THREE.BoxGeometry(.8,7,5),navy);fin.position.set(0,5,15);g.add(fin);
+ for(const ex of [-11,11]){const eng=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,6,14),navy);eng.rotation.x=Math.PI/2;eng.position.set(ex,-2,1);g.add(eng)}
+ for(const wz of [-13,12])for(const wx of [-1.6,1.6]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,10),new THREE.MeshStandardMaterial({color:0x171a1c}));wheel.rotation.z=Math.PI/2;wheel.position.set(wx,-2,wz);g.add(wheel)}
+ return g;
+}
+for(let i=0;i<6;i++)parkedAircraft(405,-115+i*54,Math.PI/2);
+const serviceWhite=new THREE.MeshStandardMaterial({color:0xe3e6e3,roughness:.85});
+for(let i=0;i<8;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(8,3,4),serviceWhite);v.position.set(280+Math.random()*45,1.1,-130+i*48);airport.add(v)}
 // Apron floodlight masts
 for(const x of [180,360,560,740])for(const z of [-260,430]){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,34,8),new THREE.MeshStandardMaterial({color:0x737d7e}));pole.position.set(x,17,z);airport.add(pole);
