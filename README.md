@@ -20,10 +20,12 @@ npm run preview
 
 ## Funciones actuales
 - Cartografía topográfica oficial del AMB (Mapa Topográfico Metropolitano 1:1.000, teselas ArcGIS EPSG:3857) para cubrir Barcelona, El Prat y el entorno metropolitano.
-- Pistas de LEBL georreferenciadas en WGS84 con umbrales y dimensiones publicados por ENAIRE AIP AD 2-LEBL; transformación local Este-Norte para su colocación en Three.js.
+- Pistas de LEBL georreferenciadas en WGS84 con dimensiones publicadas por ENAIRE AIP AD 2-LEBL; marcas de umbral, eje, zona de toma de contacto y luces recreadas para la escena.
 - Escenario metropolitano con cartografía AMB, volumetría urbana 3D de contexto, parques, arbolado, costa y relieve visual; la ciudad aún usa geometría aproximada y no sustituye al modelo oficial LoD1 realista del AMB.
 - Modelo exterior A320 en GLB optimizado para visualización de tráfico aéreo, normalizado a escala de fuselaje de A320; se reutiliza para el avión principal y el tráfico estacionado.
-- Terminal y plataforma enriquecidos con fachada acristalada, estructura de cubierta, señalización de puertas, pasarelas de embarque y marcas de estacionamiento. Es una reconstrucción visual inspirada en T1, no un levantamiento arquitectónico exacto.
+- Imagen aérea/satelital Esri World Imagery superpuesta a la cartografía AMB para reconocer el recinto, el entorno y la huella aeroportuaria desde las cámaras exteriores.
+- Calles de rodaje paralelas y conectores curvos, líneas guía amarillas, luces de borde, marcas de plataforma y posiciones de estacionamiento. Parte del trazado fino se recrea visualmente y debe contrastarse con el AIP vigente.
+- Terminal T1 inspirada en la arquitectura real, con fachada acristalada, cubierta, señalización de puertas y pasarelas de embarque; incluye vehículos de handling modelados (cisterna, catering, equipajes y escaleras). No es un levantamiento arquitectónico exacto.
 - Vista de cabina en tercera persona, vista general del aeropuerto y cámara exterior de seguimiento.
 - Indicaciones de velocidad, altitud, velocidad vertical y rumbo.
 - Controles en español: empuje, cabeceo, alabeo, guiñada, flaps, tren de aterrizaje y freno de estacionamiento.
@@ -33,6 +35,7 @@ npm run preview
 
 ## Fuentes cartográficas y estado 3D
 - AMB: Mapa Topográfico Metropolitano 1:1.000, servicio de teselas `https://ide.amb.cat/geoserveis/rest/services/topografia_1000_3857/MapServer/tile/{z}/{y}/{x}`.
+- Esri: World Imagery, servicio de teselas `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`; las imágenes conservan las atribuciones del proveedor.
 - ENAIRE: AIP España, AD 2-LEBL, coordenadas WGS84 y dimensiones de las pistas 02/20, 06L/24R y 06R/24L.
 - AMB: Geoportal de Cartografía, modelos 3D LoD1 y modelo 3D realista del territorio metropolitano disponibles en GLB, OBJ, KMZ y SKP. La integración directa de las hojas geodésicas y del modelo digital de elevaciones sigue pendiente.
 - Modelo exterior A320: [amvlab/aircraft-models](https://github.com/amvlab/aircraft-models), archivo `A320_nologo.glb`, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El modelo se carga desde el repositorio de origen y se conserva la atribución.
